@@ -6,7 +6,8 @@ import PageContainer from "@/components/layout/Page/PageContainer";
 import { useMemo } from "react"; //initialValues 객체가 렌더링마다 새로 만들어지면 폼의 reset()이 반복되어 사용자가 작성 중인 값이 기존 값으로 돌아갈 수 있어서 사용
 import { useRouter } from "next/navigation";
 
-import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import Loading from "@/components/ui/Loading/Loading";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import PartnerProfileForm from "@/features/profiles/sitter/components/PartnerProfileForm/PartnerProfileForm";
 import {
   usePartnerProfile,
@@ -23,7 +24,7 @@ function SitterProfileEditPageContent() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const { data: profile, isPending, isError, refetch } = usePartnerProfile();
+  const { data: profile, isPending, isFetching, isError, refetch } = usePartnerProfile();
 
   const updateProfileMutation = useUpdatePartnerProfile();
 
@@ -41,6 +42,15 @@ function SitterProfileEditPageContent() {
       serviceRegions: profile.serviceRegions,
     };
   }, [profile]);
+
+  const navigateBack = () => {
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+
+    navigateBack();
+  };
 
   const handleSubmit = async (values: PartnerProfileValues, imageFile: File | null) => {
     if (!values.gender) {
@@ -63,7 +73,7 @@ function SitterProfileEditPageContent() {
       });
 
       showToast({
-        message: "프로필 수정이 완료되었습니다.",
+        message: "저장되었습니다.",
       });
 
       router.replace("/sitter/my");
@@ -75,21 +85,19 @@ function SitterProfileEditPageContent() {
   };
 
   const handleCancel = () => {
-    router.replace("/sitter/my");
+    navigateBack();
   };
 
-  if (isPending) {
-    return <p>프로필 정보를 불러오고 있어요.</p>;
+  if (isPending || (isError && isFetching)) {
+    return <Loading variant="content" />;
   }
 
   if (isError || !initialValues) {
     return (
-      <EmptyState
-        messages={["프로필 정보를 불러오지 못했어요."]}
-        action={{
-          label: "다시 시도",
-          onClick: () => void refetch(),
-        }}
+      <ErrorState
+        variant="content"
+        title="프로필 정보를 불러오지 못했어요"
+        onAction={() => void refetch()}
       />
     );
   }

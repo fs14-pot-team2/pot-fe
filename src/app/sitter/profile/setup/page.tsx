@@ -12,7 +12,7 @@ import {
   usePartnerProfile,
 } from "@/features/profiles/sitter/hooks/usePartnerProfile";
 
-import Button from "@/components/ui/Button/Button";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import Loading from "@/components/ui/Loading/Loading";
 import type {
   CreatePartnerProfileRequest,
@@ -24,7 +24,7 @@ import { useEffect } from "react";
 function SitterProfileRegisterPageContent() {
   const router = useRouter();
   const createProfileMutation = useCreatePartnerProfile();
-  const { data: profile, isPending, isError, error, refetch } = usePartnerProfile();
+  const { data: profile, isPending, isFetching, isError, error, refetch } = usePartnerProfile();
 
   const isRegistering = createProfileMutation.isPending || createProfileMutation.isSuccess;
   const { showToast } = useToast();
@@ -62,7 +62,7 @@ function SitterProfileRegisterPageContent() {
       });
 
       showToast({
-        message: "프로필 등록이 완료되었습니다.",
+        message: "저장되었습니다.",
       });
 
       router.replace("/sitter/requests");
@@ -73,7 +73,7 @@ function SitterProfileRegisterPageContent() {
     }
   };
 
-  if (isPending) {
+  if (isPending || (isError && isFetching && !isProfileMissing)) {
     return <Loading variant="content" />;
   }
 
@@ -83,13 +83,11 @@ function SitterProfileRegisterPageContent() {
 
   if (isError && !isProfileMissing) {
     return (
-      <div role="alert">
-        <p>프로필 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
-
-        <Button size="sm" onClick={() => void refetch()}>
-          다시 시도
-        </Button>
-      </div>
+      <ErrorState
+        variant="content"
+        title="프로필 정보를 확인하지 못했어요"
+        onAction={() => void refetch()}
+      />
     );
   }
 
