@@ -4,8 +4,8 @@ import PageContainer from "@/components/layout/Page/PageContainer";
 
 import PageMain from "@/components/layout/Page/PageMain";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/Toast/ToastProvider";
 
 import Toggle from "@/components/ui/Toggle/Toggle";
@@ -35,11 +35,12 @@ const QUOTE_TABS = [
   { label: "반려한 요청", value: "rejected" },
 ];
 
-export default function SitterSentQuotePage() {
+function SitterSentQuotePageContent() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rejectedPage, setRejectedPage] = useState(1);
   const [confirmedOnly, setConfirmedOnly] = useState(false);
-  const [activeTab, setActiveTab] = useState<QuoteTab>("sent");
+  const searchParams = useSearchParams();
+  const activeTab: QuoteTab = searchParams.get("tab") === "rejected" ? "rejected" : "sent";
   const [editTarget, setEditTarget] = useState<SentQuoteItem | null>(null);
   const handleEditOpen = (item: SentQuoteItem) => {
     setEditTarget(item);
@@ -123,7 +124,13 @@ export default function SitterSentQuotePage() {
             variant="default"
             options={QUOTE_TABS}
             value={activeTab}
-            onChange={(value) => setActiveTab(value as QuoteTab)}
+            onChange={(value) => {
+              const params = new URLSearchParams(searchParams.toString());
+              params.set("tab", value);
+              router.replace(`/sitter/quotes?${params.toString()}`, {
+                scroll: false,
+              });
+            }}
           />
         </nav>
       </PageContainer>
@@ -305,5 +312,21 @@ export default function SitterSentQuotePage() {
         )}
       </PageContainer>
     </PageMain>
+  );
+}
+
+export default function SitterSentQuotePage() {
+  return (
+    <Suspense
+      fallback={
+        <PageMain>
+          <PageContainer>
+            <Loading variant="content" message="견적 목록을 불러오고 있어요." />
+          </PageContainer>
+        </PageMain>
+      }
+    >
+      <SitterSentQuotePageContent />
+    </Suspense>
   );
 }

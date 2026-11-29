@@ -96,6 +96,16 @@ export function useReadNotification() {
         queryKey: notificationKeys.unread(),
       });
     },
+
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: notificationKeys.lists(),
+      });
+
+      void queryClient.invalidateQueries({
+        queryKey: notificationKeys.unread(),
+      });
+    },
   });
 }
 

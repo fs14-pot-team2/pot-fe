@@ -14,6 +14,10 @@ export type NotificationType =
   | "SITTER_CARE_STARTED"
   | "SITTER_CARE_ENDING";
 
+export type CareRequestStatus = "OPEN" | "MATCHED" | "CANCELED" | "EXPIRED";
+
+export type ReviewStatus = "AVAILABLE" | "WRITTEN" | "DELETED" | "UNAVAILABLE";
+
 export interface Notification {
   id: string;
   type: NotificationType;
@@ -25,6 +29,13 @@ export interface Notification {
 export interface NotificationListParams {
   cursor?: string;
   limit?: number;
+}
+
+export interface NotificationRelatedStatus {
+  careRequestStatus: CareRequestStatus;
+  quoteId: string | null;
+  rejectedRequestId: string | null;
+  reviewStatus: ReviewStatus | null;
 }
 
 export interface NotificationListResponse {
@@ -40,6 +51,7 @@ export interface UnreadNotificationResponse {
 export interface ReadNotificationResponse {
   id: string;
   readAt: string;
+  relatedStatus: NotificationRelatedStatus;
 }
 
 export interface ReadAllNotificationsResponse {
