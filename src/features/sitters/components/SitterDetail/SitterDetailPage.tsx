@@ -14,6 +14,7 @@ import { useSitterReviews } from "@/features/profiles/sitter/hooks/useSitterRevi
 import { useSitterDetail } from "@/features/sitters/hooks/useSitterDetail";
 import { isAxiosError } from "axios";
 import { useState, useSyncExternalStore } from "react";
+import { isValidSitterId } from "@/features/sitters/utils/isValidSitterId";
 import SitterDetailActions from "./SitterDetailActions";
 import styles from "./SitterDetailPage.module.css";
 
@@ -22,6 +23,12 @@ const subscribe = () => () => {};
 type SitterDetailPageProps = {
   sitterId: string;
 };
+
+function SitterNotFound() {
+  return (
+    <EmptyState className={styles.notFound} messages={["팟트너를 찾을 수 없어요."]} size="lg" />
+  );
+}
 
 function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
   const [reviewPage, setReviewPage] = useState(1);
@@ -60,9 +67,7 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
       partnerError.response?.data?.code === "SITTER_NOT_FOUND";
 
     if (isNotFound) {
-      return (
-        <EmptyState className={styles.notFound} messages={["팟트너를 찾을 수 없어요."]} size="lg" />
-      );
+      return <SitterNotFound />;
     }
 
     return <ErrorState variant="page" onAction={() => void refetchPartner()} />;
@@ -131,7 +136,7 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
 export default function SitterDetailPage(props: SitterDetailPageProps) {
   return (
     <PageMain variant="fullWidth">
-      <SitterDetailContent {...props} />
+      {isValidSitterId(props.sitterId) ? <SitterDetailContent {...props} /> : <SitterNotFound />}
     </PageMain>
   );
 }
