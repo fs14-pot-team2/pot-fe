@@ -49,7 +49,7 @@ function SitterProfileEditPageContent() {
       return;
     }
 
-    navigateBack();
+    router.replace("/sitter/my");
   };
 
   const handleSubmit = async (values: PartnerProfileValues, imageFile: File | null) => {
