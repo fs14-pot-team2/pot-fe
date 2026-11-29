@@ -415,7 +415,7 @@ export default function ReceivedRequestsPage() {
               />
             )}
 
-            {!isPending && !isError && data?.totalCount === 0 && (
+            {!isListLoading && !isError && data?.totalCount === 0 && (
               <EmptyState className={styles.listState} messages={["아직 받은 요청이 없어요."]} />
             )}
 
