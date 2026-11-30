@@ -31,6 +31,7 @@
   font-size: 18px;
   font-weight: var(--font-semibold);
   color: #707070;
+  white-space: nowrap;
 }
 
 .navLinkActive {
@@ -116,10 +117,40 @@
   align-items: center;
 }
 
+.logoLink,
+.nav,
+.notificationWrapper,
+.notificationButton,
+.messageButton,
+.menuButton,
+.loginButton {
+  flex-shrink: 0;
+}
+
 .tabletLogo,
 .mobileLogo,
 .menuButton {
   display: none;
+}
+
+/* 좁은 PC 화면 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .inner {
+    padding: 0 20px;
+  }
+
+  .nav {
+    gap: 40px;
+    margin-left: 32px;
+  }
+
+  .navLink {
+    font-size: 16px;
+  }
+
+  .messageButton {
+    margin-right: 8px;
+  }
 }
 
 /* 태블릿 */
@@ -176,5 +207,23 @@
 
   .mobileLogo {
     display: block;
+  }
+}
+
+@media (max-width: 320px) {
+  .inner {
+    padding: 0 12px;
+  }
+
+  .notificationWrapper {
+    margin-right: 4px;
+  }
+
+  .messageButton {
+    margin-right: 8px;
+  }
+
+  .menuButton {
+    margin-left: 8px;
   }
 }

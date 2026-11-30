@@ -1,5 +1,5 @@
 import type { PartnerInfo, PartnerReviewsData } from "@/types/partner";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import PartnerActivity from "./PartnerActivity/PartnerActivity";
 import styles from "./PartnerDetail.module.css";
 import PartnerProfile from "./PartnerProfile/PartnerProfile";
@@ -13,6 +13,8 @@ type PartnerDetailProps = {
   pagination?: ReactNode;
   reviewFallback?: ReactNode;
   afterService?: ReactNode;
+  isReviewListLoading?: boolean;
+  reviewListRef?: Ref<HTMLDivElement>;
 };
 
 export default function PartnerDetail({
@@ -22,6 +24,8 @@ export default function PartnerDetail({
   pagination,
   reviewFallback,
   afterService,
+  isReviewListLoading,
+  reviewListRef,
 }: PartnerDetailProps) {
   return (
     <div className={styles.detail} data-partner-detail>
@@ -34,7 +38,16 @@ export default function PartnerDetail({
 
       {afterService}
 
-      {reviews ? <PartnerReviews reviews={reviews} pagination={pagination} /> : reviewFallback}
+      {reviews ? (
+        <PartnerReviews
+          reviews={reviews}
+          pagination={pagination}
+          isListLoading={isReviewListLoading}
+          listRef={reviewListRef}
+        />
+      ) : (
+        reviewFallback
+      )}
     </div>
   );
 }
