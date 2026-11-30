@@ -21,11 +21,12 @@ import {
   REGION_OPTIONS,
   SERVICE_TYPE_OPTIONS,
 } from "@/features/profiles/sitter/constants";
+import { usePreservedListHeight } from "@/hooks/usePreservedListHeight";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import type { PartnerRegion } from "@/types/partner";
 import { hashKey } from "@tanstack/react-query";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GENDER_FILTER_OPTIONS, SERVICE_FILTER_OPTIONS } from "../constants";
 import { useSitterListState } from "../context/SitterListStateProvider";
 import { useSitterListUrlState } from "../hooks/useSitterListUrlState";
@@ -95,10 +96,16 @@ export default function SittersPage() {
     },
   ];
 
-  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useSitters(
-    params,
-    authStatus !== "checking",
-  );
+  const {
+    data,
+    isPending,
+    isError,
+    isSuccess,
+    isFetching,
+    fetchStatus,
+    isPlaceholderData,
+    refetch,
+  } = useSitters(params, authStatus !== "checking");
 
   if (queryTransition.queryHash !== currentQueryHash) {
     setQueryTransition({
@@ -113,16 +120,47 @@ export default function SittersPage() {
     });
   }
 
+  const lastValidPage =
+    data && isSuccess && fetchStatus === "idle" && !isPlaceholderData && data.page === params.page
+      ? Math.max(1, data.totalPages)
+      : params.page;
+
+  const needsPageCorrection = params.page > lastValidPage;
+
+  useEffect(() => {
+    if (!needsPageCorrection) return;
+
+    if (window.location.pathname !== "/sitters") return;
+
+    setListState((current) => {
+      const latestQueryHash = hashKey(sitterKeys.list(toSitterListParams(current)));
+
+      if (latestQueryHash !== currentQueryHash) return null;
+
+      return {
+        ...current,
+        page: lastValidPage,
+      };
+    }, "replace");
+  }, [needsPageCorrection, lastValidPage, currentQueryHash, setListState]);
+
   const isQueryChanging = queryTransition.kind !== null && isFetching;
 
   const isPageChanging = queryTransition.kind === "page" && isFetching;
 
-  const isListLoading = isPending || isPlaceholderData || isQueryChanging;
+  const isListLoading = isPending || isPlaceholderData || isQueryChanging || needsPageCorrection;
+
+  const listRef = usePreservedListHeight<HTMLDivElement>(isListLoading);
+
+  const paginationPage = needsPageCorrection ? lastValidPage : params.page;
 
   const canShowPagination =
     data &&
-    data.totalPages >= params.page &&
-    (isPageChanging || isPlaceholderData || (!isListLoading && !isError && data.items.length > 0));
+    data.totalPages >= paginationPage &&
+    (needsPageCorrection ||
+      isPageChanging ||
+      isPlaceholderData ||
+      (!isListLoading && !isError && data.items.length > 0));
 
   const handlePageChange = (page: number) => {
     setListState((current) => ({
@@ -263,27 +301,29 @@ export default function SittersPage() {
           </div>
         </div>
 
-        {isListLoading ? (
-          <Loading variant="content" />
-        ) : isError ? (
-          <ErrorState variant="content" onAction={() => void refetch()} />
-        ) : !data || data.items.length === 0 ? (
-          <EmptyState
-            messages={["조건에 맞는 팟트너가 없어요."]}
-            size="lg"
-            className={styles.emptyState}
-          />
-        ) : (
-          <section className={styles.cards} aria-label="팟트너 목록">
-            {data.items.map((sitter) => (
-              <PartnerCard key={sitter.id} partner={sitter} href={`/sitters/${sitter.id}`} />
-            ))}
-          </section>
-        )}
+        <div ref={listRef} className={styles.listArea}>
+          {isListLoading ? (
+            <Loading variant="content" className={styles.listLoading} />
+          ) : isError ? (
+            <ErrorState variant="content" onAction={() => void refetch()} />
+          ) : !data || data.items.length === 0 ? (
+            <EmptyState
+              messages={["조건에 맞는 팟트너가 없어요."]}
+              size="lg"
+              className={styles.emptyState}
+            />
+          ) : (
+            <section className={styles.cards} aria-label="팟트너 목록">
+              {data.items.map((sitter) => (
+                <PartnerCard key={sitter.id} partner={sitter} href={`/sitters/${sitter.id}`} />
+              ))}
+            </section>
+          )}
+        </div>
 
         {canShowPagination && (
           <Pagination
-            currentPage={params.page}
+            currentPage={paginationPage}
             totalPages={data.totalPages}
             onPageChange={handlePageChange}
             className={styles.pagination}

@@ -12,10 +12,12 @@ export function useSitterListUrlState() {
   const listState = readSitterListState(searchParams);
 
   const setListState = useCallback(
-    (update: (current: SitterListState) => SitterListState, mode: HistoryMode = "push") => {
+    (update: (current: SitterListState) => SitterListState | null, mode: HistoryMode = "push") => {
       const currentSearch = window.location.search;
       const currentState = readSitterListState(new URLSearchParams(currentSearch));
       const nextState = update(currentState);
+
+      if (nextState === null) return;
 
       const currentStateKey = toSitterListSearchParams(currentState).toString();
       const nextStateKey = toSitterListSearchParams(nextState).toString();
