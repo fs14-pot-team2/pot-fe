@@ -194,7 +194,7 @@
   line-height: 1.4;
 }
 
-.rejectReasonBody p {
+.rejectReasonBody > p {
   margin: 0;
   padding: 0 28px;
   white-space: pre-wrap;
@@ -259,7 +259,7 @@
     font-size: 20px;
   }
 
-  .rejectReasonBody p {
+  .rejectReasonBody > p {
     padding: 0 12px;
     font-size: 18px;
   }
@@ -341,7 +341,7 @@
     font-size: 20px;
   }
 
-  .rejectReasonBody p {
+  .rejectReasonBody > p {
     padding: 0 12px;
     font-size: 16px;
   }

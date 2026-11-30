@@ -12,6 +12,8 @@ import Button from "@/components/ui/Button/Button";
 import Modal from "@/components/ui/Modal/Modal";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import CheckBox from "@/components/ui/CheckBox/CheckBox";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
 
 import styles from "./MyQuoteManagement.module.css";
 
@@ -98,6 +100,8 @@ export default function MyQuoteManagement({
     data: rejectedReasonData,
     isPending: isRejectedReasonPending,
     isError: isRejectedReasonError,
+    isFetching: isRejectedReasonFetching,
+    refetch: refetchRejectedReason,
   } = useRejectedRequestReason(selectedRejectedQuote?.rejectedRequestId);
 
   const isHistory = variant === "history";
@@ -374,13 +378,17 @@ export default function MyQuoteManagement({
             <div className={styles.rejectReasonBody}>
               <h3>반려 사유</h3>
 
-              <p>
-                {isRejectedReasonPending
-                  ? "반려 사유를 불러오는 중입니다."
-                  : isRejectedReasonError
-                    ? "반려 사유를 불러오지 못했습니다."
-                    : rejectedReasonData?.reason}
-              </p>
+              {isRejectedReasonPending || (isRejectedReasonError && isRejectedReasonFetching) ? (
+                <Loading variant="content" message="반려 사유를 불러오는 중입니다." />
+              ) : isRejectedReasonError ? (
+                <ErrorState
+                  variant="content"
+                  title="반려 사유를 불러오지 못했어요"
+                  onAction={() => void refetchRejectedReason()}
+                />
+              ) : (
+                <p>{rejectedReasonData?.reason}</p>
+              )}
             </div>
           </div>
         )}

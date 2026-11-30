@@ -14,6 +14,9 @@ import Modal from "@/components/ui/Modal/Modal";
 import SocialShare from "@/components/common/SocialShare/SocialShare";
 import ProfileImage from "@/components/ui/ProfileImage/ProfileImage";
 import QuoteStatus from "@/components/ui/QuoteStatus/QuoteStatus";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
+import AccessDenied from "@/components/common/AccessDenied/AccessDenied";
 import Tag from "@/components/ui/Tag/Tag";
 import { useToast } from "@/components/ui/Toast/ToastProvider";
 
@@ -38,34 +41,23 @@ function useShareUrl() {
   );
 }
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error)) {
-    return "견적 정보를 불러오지 못했습니다.";
+    return undefined;
   }
 
   const code = error.response?.data?.code;
 
   switch (code) {
-    case "INVALID_ID":
-      return "올바르지 않은 견적 번호입니다.";
-
     case "UNAUTHORIZED":
     case "TOKEN_EXPIRED":
       return "로그인이 필요합니다.";
-
-    case "QUOTE_ACCESS_FORBIDDEN":
-    case "FORBIDDEN":
-      return "해당 견적을 조회할 권한이 없습니다.";
-
-    case "QUOTE_NOT_FOUND":
-    case "RESOURCE_NOT_FOUND":
-      return "견적을 찾을 수 없습니다.";
 
     case "SITTER_PROFILE_INCONSISTENT":
       return "팟트너 프로필 정보를 확인할 수 없습니다.";
 
     default:
-      return "견적 정보를 불러오지 못했습니다.";
+      return undefined;
   }
 }
 
@@ -379,7 +371,7 @@ export default function OwnerQuoteDetailPage() {
   // 양의 정수 형태의 견적 ID만 허용
   const isValidQuoteId = /^\d+$/.test(quoteId) && BigInt(quoteId) > 0n;
 
-  const { data, isPending, isError, error, refetch } = useQuoteDetail(quoteId);
+  const { data, isPending, isError, isFetching, error, refetch } = useQuoteDetail(quoteId);
 
   const isAccessForbidden =
     isAxiosError(error) &&
@@ -387,6 +379,12 @@ export default function OwnerQuoteDetailPage() {
       error.response?.data?.code === "QUOTE_ACCESS_FORBIDDEN" ||
       error.response?.data?.code === "FORBIDDEN");
 
+  const isInvalidId = isAxiosError(error) && error.response?.data?.code === "INVALID_ID";
+
+  const isQuoteNotFound =
+    isAxiosError(error) &&
+    (error.response?.data?.code === "QUOTE_NOT_FOUND" ||
+      error.response?.data?.code === "RESOURCE_NOT_FOUND");
   return (
     <PageMain variant="fullWidth" className={styles.main}>
       <PageContainer>
@@ -395,43 +393,50 @@ export default function OwnerQuoteDetailPage() {
         </header>
       </PageContainer>
 
-      {/* 잘못된 견적 ID */}
-      {!isValidQuoteId ? (
-        <PageContainer className={styles.feedback} role="alert">
-          <p>올바르지 않은 견적 번호입니다.</p>
+      {/* 견적 상세 조회 상태 */}
+      {!isValidQuoteId || (isError && !isFetching && (isInvalidId || isQuoteNotFound)) ? (
+        <PageContainer>
+          <ErrorState
+            variant="content"
+            title="견적 정보를 찾을 수 없어요"
+            description="견적 목록에서 다시 확인해 주세요."
+            actionLabel="견적 목록으로 이동"
+            onAction={() => router.replace("/owner/quotes")}
+          />
         </PageContainer>
-      ) : isPending ? (
-        <PageContainer className={styles.feedback} role="status">
-          <p>견적 정보를 불러오는 중입니다.</p>
+      ) : isPending || (isError && isFetching) ? (
+        <PageContainer>
+          <Loading variant="content" message="견적 정보를 불러오는 중입니다." />
         </PageContainer>
       ) : isError && isAccessForbidden ? (
         <PageContainer>
-          <section className={styles.accessFeedback} role="alert">
-            <h2 className={styles.accessTitle}>견적을 조회할 권한이 없어요</h2>
-            <p className={styles.accessDescription}>현재 계정으로는 이 견적을 확인할 수 없어요.</p>
-            <Button
-              variant="solid"
-              size="md"
-              className={styles.accessAction}
-              onClick={() => router.push("/owner/quotes")}
-            >
-              견적 목록으로 이동
-            </Button>
-          </section>
+          <AccessDenied
+            title="견적을 조회할 권한이 없어요"
+            description="현재 계정으로는 이 견적을 확인할 수 없어요."
+            actionLabel="견적 목록으로 이동"
+            actionHref="/owner/quotes"
+          />
         </PageContainer>
       ) : isError ? (
-        <PageContainer className={styles.feedback} role="alert">
-          <p>{getErrorMessage(error)}</p>
-
-          <button type="button" onClick={() => void refetch()}>
-            다시 시도
-          </button>
+        <PageContainer>
+          <ErrorState
+            variant="content"
+            title="견적 정보를 불러오지 못했어요"
+            description={getErrorMessage(error)}
+            onAction={() => void refetch()}
+          />
         </PageContainer>
       ) : data ? (
         <QuoteDetailContent data={data} />
       ) : (
-        <PageContainer className={styles.feedback}>
-          <p>견적 정보를 찾을 수 없습니다.</p>
+        <PageContainer>
+          <ErrorState
+            variant="content"
+            title="견적 정보를 찾을 수 없어요"
+            description="견적 목록에서 다시 확인해 주세요."
+            actionLabel="견적 목록으로 이동"
+            onAction={() => router.replace("/owner/quotes")}
+          />
         </PageContainer>
       )}
     </PageMain>
