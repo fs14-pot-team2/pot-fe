@@ -517,8 +517,4 @@
   .careInfo h2 {
     font-size: 16px;
   }
-
-  .confirmArea {
-    --quote-action-size: 48px;
-  }
 }
