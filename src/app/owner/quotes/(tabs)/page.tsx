@@ -231,7 +231,7 @@ export default function OwnerActiveQuotesPage() {
       );
     }
 
-    if (isError) {
+    if (isError || !data) {
       return (
         <ErrorState
           variant="content"
@@ -240,14 +240,6 @@ export default function OwnerActiveQuotesPage() {
           actionLabel="다시 시도"
           onAction={() => void refetch()}
         />
-      );
-    }
-
-    if (!data) {
-      return (
-        <div className={styles.feedback}>
-          <EmptyState messages={["견적 현황을 확인할 수 없어요."]} />
-        </div>
       );
     }
 
