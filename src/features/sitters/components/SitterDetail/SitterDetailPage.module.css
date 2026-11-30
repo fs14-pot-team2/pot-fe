@@ -57,22 +57,6 @@
   display: none;
 }
 
-@media (max-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  .actions {
-    position: static;
-    width: 100%;
-    max-width: 280px;
-    max-height: none;
-    margin-top: 0;
-    overflow-y: visible;
-  }
-}
-
 @media (max-width: 768px) {
   .page {
     --detail-top-spacing: 20px;
@@ -88,6 +72,8 @@
   }
 
   .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
     margin-top: 0;
   }
 
@@ -97,12 +83,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 2;
+    z-index: 3;
     width: auto;
     max-width: none;
-    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-    background-color: var(--color-bg);
-    border-top: 1px solid #d3d4c2;
+    max-height: none;
+    margin-top: 0;
+    overflow-y: visible;
+    padding: 16px 32px calc(16px + env(safe-area-inset-bottom));
   }
 
   .desktopShare {
@@ -134,7 +121,7 @@
     padding-top: 24px;
   }
 
-  .layout {
-    gap: 28px;
+  .actions {
+    padding-inline: 24px;
   }
 }
