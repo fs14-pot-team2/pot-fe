@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast/ToastProvider";
 
 import type { UpdateAccountInput } from "@/features/account/api/accountApi";
 import { useUpdateAccountMutation } from "@/features/account/hooks/useAccountMutations";
+import { getOwnerReturnPath } from "@/features/account/utils/getOwnerReturnPath";
 import { useAuth } from "@/lib/auth/AuthProvider";
 
 import {
@@ -31,48 +32,6 @@ interface AccountEditFormValues {
   nickname: string;
   password: string;
   confirmPassword: string;
-}
-
-const FALLBACK_PATH = "/";
-
-function hasControlCharacters(value: string): boolean {
-  return Array.from(value).some((character) => {
-    const code = character.charCodeAt(0);
-    return code <= 31 || code === 127;
-  });
-}
-
-// 이전 페이지 경로 검증
-function getReturnPath(returnTo: string | null): string {
-  if (
-    !returnTo ||
-    !returnTo.startsWith("/") ||
-    returnTo.startsWith("//") ||
-    returnTo.includes("\\") ||
-    hasControlCharacters(returnTo)
-  ) {
-    return FALLBACK_PATH;
-  }
-
-  try {
-    const baseOrigin = "https://pot.local";
-    const target = new URL(returnTo, baseOrigin);
-
-    if (target.origin !== baseOrigin) {
-      return FALLBACK_PATH;
-    }
-
-    if (
-      target.pathname === "/owner/account/edit" ||
-      target.pathname.startsWith("/owner/account/edit/")
-    ) {
-      return FALLBACK_PATH;
-    }
-
-    return target.pathname + target.search + target.hash;
-  } catch {
-    return FALLBACK_PATH;
-  }
 }
 
 function OwnerAccountEditContent() {
@@ -97,7 +56,7 @@ function OwnerAccountEditContent() {
   const isSaving = isSubmitting || updateAccountMutation.isPending;
 
   // URL의 returnTo를 직접 읽어 이전 페이지 경로 계산
-  const returnPath = getReturnPath(searchParams.get("returnTo"));
+  const returnPath = getOwnerReturnPath(searchParams.get("returnTo"));
 
   // 비밀번호 인증을 거쳐 진입했는지 보관
   const [hasEditAccess] = useState(isAccountVerified);

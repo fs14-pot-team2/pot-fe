@@ -13,6 +13,7 @@ import Button from "@/components/ui/Button/Button";
 import Loading from "@/components/ui/Loading/Loading";
 import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import { useToast } from "@/components/ui/Toast/ToastProvider";
+import { getOwnerReturnPath } from "@/features/account/utils/getOwnerReturnPath";
 
 import { REGION_OPTIONS, SERVICE_TYPE_OPTIONS } from "@/features/profiles/sitter/constants";
 
@@ -34,7 +35,10 @@ import styles from "./ProfilePage.module.css";
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-const FALLBACK_PATH = "/";
+type BrowserNavigation = {
+  currentEntry: { index: number } | null;
+  entries: () => { url: string | null }[];
+};
 
 function isSameServices(a: PartnerServiceType[], b: PartnerServiceType[]) {
   return a.length === b.length && a.every((service) => b.includes(service));
@@ -150,15 +154,19 @@ function OwnerProfileForm({ profile }: { profile: OwnerProfile }) {
 
   const hasChanges = imageChanged || servicesChanged || regionChanged;
 
-  // 이전 페이지 이동
-  // 이전 방문 기록이 없으면 기본 경로로 이동
   const navigateBack = () => {
-    if (window.history.length > 1) {
+    const { search, origin } = window.location;
+    const returnPath = getOwnerReturnPath(new URLSearchParams(search).get("returnTo"), true);
+    const navigation = (window as Window & { navigation?: BrowserNavigation }).navigation;
+    const entry = navigation?.currentEntry;
+    const previousUrl = entry && navigation?.entries()[entry.index - 1]?.url;
+
+    if (previousUrl === new URL(returnPath, origin).href) {
       router.back();
       return;
     }
 
-    router.replace(FALLBACK_PATH);
+    router.replace(returnPath);
   };
 
   // 이미지 선택창 열기
