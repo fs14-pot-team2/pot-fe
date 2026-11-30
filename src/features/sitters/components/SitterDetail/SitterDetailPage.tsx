@@ -11,10 +11,12 @@ import ErrorState from "@/components/ui/ErrorState/ErrorState";
 import Loading from "@/components/ui/Loading/Loading";
 import Pagination from "@/components/ui/Pagination/Pagination";
 import { useSitterReviews } from "@/features/profiles/sitter/hooks/useSitterReviews";
+import { getReviewPaginationState } from "@/features/reviews/utils/reviewPagination";
 import { useSitterDetail } from "@/features/sitters/hooks/useSitterDetail";
+import { isValidSitterId } from "@/features/sitters/utils/isValidSitterId";
+import { usePreservedListHeight } from "@/hooks/usePreservedListHeight";
 import { isAxiosError } from "axios";
 import { useState, useSyncExternalStore } from "react";
-import { isValidSitterId } from "@/features/sitters/utils/isValidSitterId";
 import SitterDetailActions from "./SitterDetailActions";
 import styles from "./SitterDetailPage.module.css";
 
@@ -46,15 +48,22 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
     refetch: refetchPartner,
   } = useSitterDetail(sitterId);
 
-  const {
-    data: reviews,
-    isPending: isReviewPending,
-    refetch: refetchReviews,
-  } = useSitterReviews({
+  const reviewQuery = useSitterReviews({
     sitterId: partner?.id,
     page: reviewPage,
     pageSize: 8,
   });
+
+  const { data: reviews, isError: isReviewError, refetch: refetchReviews } = reviewQuery;
+
+  const { lastValidPage, needsPageCorrection, isListLoading, paginationPage, canShowPagination } =
+    getReviewPaginationState(reviewPage, reviewQuery);
+
+  const reviewListRef = usePreservedListHeight<HTMLDivElement>(isListLoading);
+
+  if (needsPageCorrection) {
+    setReviewPage(lastValidPage);
+  }
 
   if (isPartnerPending) {
     return <Loading variant="content" />;
@@ -73,7 +82,10 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
     return <ErrorState variant="page" onAction={() => void refetchPartner()} />;
   }
 
-  const reviewFallback = isReviewPending ? (
+  const visibleReviews =
+    isReviewError || (isListLoading && reviews?.summary.reviewCount === 0) ? undefined : reviews;
+
+  const reviewFallback = isListLoading ? (
     <Loading variant="content" />
   ) : (
     <ErrorState variant="content" onAction={() => void refetchReviews()} />
@@ -95,7 +107,9 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
             <div className={styles.detail}>
               <PartnerDetail
                 partner={partner}
-                reviews={reviews}
+                reviews={visibleReviews}
+                isReviewListLoading={isListLoading}
+                reviewListRef={reviewListRef}
                 showDesignatedTag={partner.designatedRequestId !== null}
                 reviewFallback={reviewFallback}
                 afterService={
@@ -106,9 +120,9 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
                   ) : undefined
                 }
                 pagination={
-                  reviews && reviews.totalPages > 1 ? (
+                  reviews && canShowPagination ? (
                     <Pagination
-                      currentPage={reviews.page}
+                      currentPage={paginationPage}
                       totalPages={reviews.totalPages}
                       onPageChange={setReviewPage}
                     />
@@ -136,7 +150,11 @@ function SitterDetailContent({ sitterId }: SitterDetailPageProps) {
 export default function SitterDetailPage(props: SitterDetailPageProps) {
   return (
     <PageMain variant="fullWidth">
-      {isValidSitterId(props.sitterId) ? <SitterDetailContent {...props} /> : <SitterNotFound />}
+      {isValidSitterId(props.sitterId) ? (
+        <SitterDetailContent key={props.sitterId} {...props} />
+      ) : (
+        <SitterNotFound />
+      )}
     </PageMain>
   );
 }

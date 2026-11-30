@@ -2,7 +2,7 @@
 
 import { sitterKeys } from "@/features/sitters/queryKeys";
 import { useAuth } from "@/lib/auth/AuthProvider";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createReview,
   deleteReview,
@@ -18,6 +18,7 @@ export function useWritableReviews(page: number) {
   return useQuery({
     queryKey: ownerReviewKeys.writablePage(page),
     queryFn: () => getWritableReviews(page),
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }
@@ -26,6 +27,7 @@ export function useWrittenReviews(page: number) {
   return useQuery({
     queryKey: ownerReviewKeys.writtenPage(page),
     queryFn: () => getWrittenReviews(page),
+    placeholderData: keepPreviousData,
     retry: false,
   });
 }

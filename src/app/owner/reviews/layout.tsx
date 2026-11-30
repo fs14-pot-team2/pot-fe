@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import Toggle from "@/components/ui/Toggle/Toggle";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, type ReactNode } from "react";
 import styles from "./layout.module.css";
 
 const REVIEW_TABS = [
@@ -13,6 +14,7 @@ const REVIEW_TABS = [
 export default function ReviewsLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { sessionRevision } = useAuth();
 
   const activeTab = pathname.startsWith("/owner/reviews/written") ? "written" : "available";
 
@@ -33,7 +35,7 @@ export default function ReviewsLayout({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {children}
+      <Fragment key={sessionRevision}>{children}</Fragment>
     </>
   );
 }

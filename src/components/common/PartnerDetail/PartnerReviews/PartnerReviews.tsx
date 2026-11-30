@@ -1,10 +1,10 @@
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import Loading from "@/components/ui/Loading/Loading";
 import type { PartnerReviewsData } from "@/types/partner";
-import { useRef, type ReactNode, type Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import PartnerReviewItem from "./PartnerReviewItem/PartnerReviewItem";
 import styles from "./PartnerReviews.module.css";
 import ReviewRatingSummary from "./ReviewRatingSummary/ReviewRatingSummary";
-import Loading from "@/components/ui/Loading/Loading";
 
 type PartnerReviewsProps = {
   reviews: PartnerReviewsData;
@@ -31,7 +31,7 @@ export default function PartnerReviews({
 
           <div ref={listRef} className={styles.list}>
             {isListLoading ? (
-              <Loading variant="content" />
+              <Loading variant="content" className={styles.listLoading} />
             ) : (
               reviews.items.map((item) => <PartnerReviewItem key={item.review.id} item={item} />)
             )}
