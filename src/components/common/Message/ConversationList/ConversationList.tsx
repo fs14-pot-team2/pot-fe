@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import ConversationItem from "../ConversationItem/ConversationItem";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import Loading from "@/components/ui/Loading/Loading";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
 
 import type { Conversation } from "@/features/messages/types/message";
 
@@ -78,11 +79,12 @@ export default function ConversationList({
   if (isError) {
     return (
       <div className={styles.feedback}>
-        <p className={styles.errorText}>대화방 목록을 불러오지 못했어요.</p>
-
-        <button type="button" className={styles.retryButton} onClick={onRetry}>
-          다시 시도
-        </button>
+        <ErrorState
+          variant="content"
+          title="대화방 목록을 불러오지 못했어요."
+          description="잠시 후 다시 시도해 주세요."
+          onAction={onRetry}
+        />
       </div>
     );
   }
