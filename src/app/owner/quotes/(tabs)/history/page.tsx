@@ -227,7 +227,7 @@ export default function OwnerHistoryQuotesPage() {
           ))}
         </div>
 
-        {isFetchNextPageError && (
+        {isFetchNextPageError && !isFetchingNextPage && (
           <ErrorState
             variant="content"
             className={styles.loadMoreError}
