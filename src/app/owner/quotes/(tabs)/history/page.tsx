@@ -77,9 +77,9 @@ function mapHistoryQuoteItems(item: HistoryQuoteItem): MyQuoteItem[] {
   return [...quotes, ...rejectedRequests];
 }
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error)) {
-    return "받았던 견적을 불러오지 못했습니다.";
+    return undefined;
   }
 
   const code = error.response?.data?.code;
@@ -97,7 +97,7 @@ function getErrorMessage(error: unknown): string {
       return "견적 조회 조건이 올바르지 않습니다.";
 
     default:
-      return "받았던 견적을 불러오지 못했습니다.";
+      return undefined;
   }
 }
 

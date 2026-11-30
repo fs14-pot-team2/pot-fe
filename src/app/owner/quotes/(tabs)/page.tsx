@@ -67,9 +67,9 @@ function isNoActiveRequest(error: unknown) {
   return isAxiosError(error) && error.response?.data?.code === "CARE_REQUEST_NOT_FOUND";
 }
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error)) {
-    return "견적 현황을 불러오지 못했습니다.";
+    return undefined;
   }
 
   if (error.response?.status === 401) {
@@ -80,7 +80,7 @@ function getErrorMessage(error: unknown): string {
     return "팟오너 계정으로만 이용할 수 있습니다.";
   }
 
-  return "견적 현황을 불러오지 못했습니다. 다시 시도해 주세요.";
+  return undefined;
 }
 
 function getConfirmErrorMessage(error: unknown): string {
