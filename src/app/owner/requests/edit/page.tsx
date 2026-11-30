@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
 
 import Button from "@/components/ui/Button/Button";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
 import { useToast } from "@/components/ui/Toast/ToastProvider";
 
 import CareRequestForm from "@/features/care-requests/owner/components/CareRequestForm/CareRequestForm";
@@ -30,7 +32,7 @@ export default function EditCareRequestPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const { data, isLoading, isError, error, refetch } = useActiveCareRequest();
+  const { data, isLoading, isError, isFetching, refetch } = useActiveCareRequest();
 
   const { mutateAsync: updateCareRequest, isPending: isUpdating } = useUpdateCareRequest();
 
@@ -159,22 +161,24 @@ export default function EditCareRequestPage() {
     </PageMain>
   );
 
-  if (isLoading) {
-    return renderFeedback("돌봄 요청을 확인하고 있어요", "잠시만 기다려 주세요.");
+  if (isLoading || (isError && isFetching)) {
+    return (
+      <PageMain variant="fullWidth">
+        <Loading variant="full" message="돌봄 요청을 확인하고 있어요" />
+      </PageMain>
+    );
   }
 
   if (isError) {
-    const isUnauthorized = isAxiosError(error) && error.response?.status === 401;
-
-    return renderFeedback(
-      isUnauthorized ? "로그인이 필요한 서비스예요" : "돌봄 요청 정보를 확인할 수 없어요",
-      isUnauthorized ? "로그인 후 돌봄 요청을 수정할 수 있어요." : "잠시 후 다시 시도해 주세요.",
-      isUnauthorized ? undefined : "다시 시도하기",
-      isUnauthorized
-        ? undefined
-        : () => {
-            void refetch();
-          },
+    return (
+      <PageMain variant="fullWidth">
+        <ErrorState
+          variant="page"
+          title="돌봄 요청을 수정할 수 없어요"
+          description="현재 인증 또는 요청 상태를 확인할 수 없어요."
+          onAction={() => void refetch()}
+        />
+      </PageMain>
     );
   }
 

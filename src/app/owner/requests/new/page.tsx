@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
 
 import Button from "@/components/ui/Button/Button";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
 import { useToast } from "@/components/ui/Toast/ToastProvider";
 
 import CareRequestForm from "@/features/care-requests/owner/components/CareRequestForm/CareRequestForm";
@@ -151,17 +153,23 @@ export default function NewCareRequestPage() {
     }
   };
 
-  if (isCheckingActiveRequest) {
+  if (isCheckingActiveRequest || (isActiveRequestError && isFetchingActiveRequest)) {
     return (
-      <PageMain>
-        <PageContainer>
-          <div className={styles.careRequestWrap}>
-            <section className={styles.feedbackSection}>
-              <h1 className={styles.title}>돌봄 요청을 확인하고 있어요</h1>
-              <p className={styles.description}>잠시만 기다려 주세요.</p>
-            </section>
-          </div>
-        </PageContainer>
+      <PageMain variant="fullWidth">
+        <Loading variant="full" message="돌봄 요청을 확인하고 있어요" />
+      </PageMain>
+    );
+  }
+
+  if (isActiveRequestError) {
+    return (
+      <PageMain variant="fullWidth">
+        <ErrorState
+          variant="page"
+          title="돌봄 요청을 등록할 수 없어요"
+          description="현재 인증 또는 요청 상태를 확인할 수 없어요."
+          onAction={() => void refetchActiveRequest()}
+        />
       </PageMain>
     );
   }
@@ -204,13 +212,6 @@ export default function NewCareRequestPage() {
 
             <p className={styles.description}>돌봄 요청에 필요한 정보를 입력해 주세요.</p>
           </header>
-
-          {isActiveRequestError && (
-            <p role="alert" className={styles.apiNotice}>
-              현재 인증 또는 요청 상태를 확인할 수 없어 등록은 제한됩니다. 입력 화면은 이용할 수
-              있어요.
-            </p>
-          )}
 
           <CareRequestForm mode="create" isSubmitting={isCreating} onSubmit={handleSubmit} />
         </div>
