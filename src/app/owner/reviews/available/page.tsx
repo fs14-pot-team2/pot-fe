@@ -8,6 +8,8 @@ import Pagination from "@/components/ui/Pagination/Pagination";
 import ReviewFormModal from "@/features/reviews/components/ReviewFormModal/ReviewFormModal";
 import { useCreateReview, useWritableReviews } from "@/features/reviews/hooks/useReviews";
 import type { ReviewFormValues, WritableReviewItem } from "@/features/reviews/types/review";
+import { getReviewPaginationState } from "@/features/reviews/utils/reviewPagination";
+import { usePreservedListHeight } from "@/hooks/usePreservedListHeight";
 import { useState } from "react";
 import styles from "./page.module.css";
 
@@ -15,16 +17,18 @@ export default function AvailableReviewsPage() {
   const [page, setPage] = useState(1);
   const [selectedReview, setSelectedReview] = useState<WritableReviewItem | null>(null);
 
-  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } =
-    useWritableReviews(page);
+  const reviewQuery = useWritableReviews(page);
+  const { data, isError, refetch } = reviewQuery;
+
   const createReviewMutation = useCreateReview();
 
-  if (data && !isError && !isFetching && !isPlaceholderData && data.page === page) {
-    const lastValidPage = Math.max(1, data.totalPages);
+  const { lastValidPage, needsPageCorrection, isListLoading, paginationPage, canShowPagination } =
+    getReviewPaginationState(page, reviewQuery);
 
-    if (page > lastValidPage) {
-      setPage(lastValidPage);
-    }
+  const listRef = usePreservedListHeight<HTMLDivElement>(isListLoading);
+
+  if (needsPageCorrection) {
+    setPage(lastValidPage);
   }
 
   const handleCreateReview = async (values: ReviewFormValues) => {
@@ -37,7 +41,7 @@ export default function AvailableReviewsPage() {
   };
 
   const renderContent = () => {
-    if (isPending) {
+    if (isListLoading) {
       return (
         <div className={styles.feedback}>
           <Loading variant="content" />
@@ -65,33 +69,35 @@ export default function AvailableReviewsPage() {
     }
 
     return (
-      <>
-        <div className={styles.cards}>
-          {data.items.map((review) => (
-            <ReviewWriteCard
-              key={review.careRequest.id}
-              reviewTarget={review}
-              onWrite={setSelectedReview}
-            />
-          ))}
-        </div>
-
-        {data.totalPages > 1 && (
-          <Pagination
-            currentPage={page}
-            totalPages={data.totalPages}
-            onPageChange={setPage}
-            className={styles.pagination}
+      <div className={styles.cards}>
+        {data.items.map((review) => (
+          <ReviewWriteCard
+            key={review.careRequest.id}
+            reviewTarget={review}
+            onWrite={setSelectedReview}
           />
-        )}
-      </>
+        ))}
+      </div>
     );
   };
 
   return (
     <main className={styles.main}>
       <div className="container">
-        <div className={styles.content}>{renderContent()}</div>
+        <div className={styles.content}>
+          <div ref={listRef} className={styles.listArea}>
+            {renderContent()}
+          </div>
+
+          {data && canShowPagination && (
+            <Pagination
+              currentPage={paginationPage}
+              totalPages={data.totalPages}
+              onPageChange={setPage}
+              className={styles.pagination}
+            />
+          )}
+        </div>
       </div>
 
       {selectedReview && (

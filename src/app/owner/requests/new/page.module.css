@@ -26,15 +26,6 @@
   word-break: keep-all;
 }
 
-.apiNotice {
-  margin: -16px 0 28px;
-  color: #777;
-  font-size: 14px;
-  line-height: 1.6;
-  text-align: center;
-  word-break: keep-all;
-}
-
 .feedbackSection {
   display: flex;
   flex-direction: column;
@@ -81,11 +72,6 @@
 
   .description {
     font-size: 14px;
-  }
-
-  .apiNotice {
-    margin: -8px 0 24px;
-    font-size: 13px;
   }
 
   .feedbackSection {
