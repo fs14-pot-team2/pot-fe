@@ -12,6 +12,8 @@ import Button from "@/components/ui/Button/Button";
 import Modal from "@/components/ui/Modal/Modal";
 import EmptyState from "@/components/ui/EmptyState/EmptyState";
 import CheckBox from "@/components/ui/CheckBox/CheckBox";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
 
 import styles from "./MyQuoteManagement.module.css";
 
@@ -98,6 +100,8 @@ export default function MyQuoteManagement({
     data: rejectedReasonData,
     isPending: isRejectedReasonPending,
     isError: isRejectedReasonError,
+    isFetching: isRejectedReasonFetching,
+    refetch: refetchRejectedReason,
   } = useRejectedRequestReason(selectedRejectedQuote?.rejectedRequestId);
 
   const isHistory = variant === "history";
@@ -120,8 +124,10 @@ export default function MyQuoteManagement({
 
   // 요청 상태에 따라 빈 견적 목록 안내 문구 구분
   const emptyQuoteMessage =
-    canFilterConfirmed && showConfirmedOnly
-      ? "확정된 견적서가 없어요."
+    isHistory && isMatched
+      ? showConfirmedOnly
+        ? "확정된 견적서가 없어요."
+        : "확정된 요청의 견적서 정보를 확인할 수 없어요."
       : isHistory && isExpired
         ? "받은 견적 없이 돌봄 요청이 만료되었어요."
         : "아직 도착한 견적서가 없어요.";
@@ -372,13 +378,17 @@ export default function MyQuoteManagement({
             <div className={styles.rejectReasonBody}>
               <h3>반려 사유</h3>
 
-              <p>
-                {isRejectedReasonPending
-                  ? "반려 사유를 불러오는 중입니다."
-                  : isRejectedReasonError
-                    ? "반려 사유를 불러오지 못했습니다."
-                    : rejectedReasonData?.reason}
-              </p>
+              {isRejectedReasonPending || (isRejectedReasonError && isRejectedReasonFetching) ? (
+                <Loading variant="content" message="반려 사유를 불러오는 중입니다." />
+              ) : isRejectedReasonError ? (
+                <ErrorState
+                  variant="content"
+                  title="반려 사유를 불러오지 못했어요"
+                  onAction={() => void refetchRejectedReason()}
+                />
+              ) : (
+                <p>{rejectedReasonData?.reason}</p>
+              )}
             </div>
           </div>
         )}
