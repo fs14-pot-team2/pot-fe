@@ -151,22 +151,28 @@ export default function AuthHeader() {
       return false;
     }
 
-    const route = getNotificationRoute(notification.type, user.role);
-
-    if (!route) {
-      showToast({
-        message: "이동할 페이지를 찾지 못했습니다.",
-      });
-
-      return false;
-    }
-
     try {
-      if (!notification.isRead) {
-        await markNotificationAsRead(notification.id);
-      }
+      const { relatedStatus } = await markNotificationAsRead(notification.id);
 
       if (!canNavigate()) {
+        return false;
+      }
+
+      if (!relatedStatus) {
+        showToast({
+          message: "알림의 최신 상태를 확인하지 못했습니다.",
+        });
+
+        return false;
+      }
+
+      const route = getNotificationRoute(notification.type, user.role, relatedStatus);
+
+      if (!route) {
+        showToast({
+          message: "현재 이동할 수 없는 알림입니다.",
+        });
+
         return false;
       }
 
@@ -174,8 +180,12 @@ export default function AuthHeader() {
 
       return true;
     } catch {
+      if (!canNavigate()) {
+        return false;
+      }
+
       showToast({
-        message: "알림을 읽음 처리하지 못했습니다.",
+        message: "알림 정보를 확인하지 못했습니다.",
       });
 
       return false;

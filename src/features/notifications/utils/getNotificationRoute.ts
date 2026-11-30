@@ -1,30 +1,103 @@
 import type { UserRole } from "@/features/auth/types/auth";
-import type { NotificationType } from "../types/notification";
+import type { NotificationType, NotificationRelatedStatus } from "../types/notification";
 
-type NotificationRouteMap = Partial<Record<NotificationType, string>>;
+export function getOwnerNotificationRoute(
+  type: NotificationType,
+  relatedStatus: NotificationRelatedStatus,
+): string | null {
+  const { careRequestStatus, reviewStatus } = relatedStatus;
 
-const OWNER_NOTIFICTION_ROUTES: NotificationRouteMap = {
-  QUOTE_RECEIVED: "/owner/quotes",
-  QUOTE_UPDATED: "/owner/quotes",
-  DESIGNATED_REQUEST_REJECTED: "/owner/quotes",
-  CARE_REQUEST_EXPIRING: "/owner/quotes",
-  OWNER_CARE_STARTED: "/owner/quotes/history",
-  OWNER_CARE_ENDING: "/owner/quotes/history",
-  REVIEW_AVAILABLE: "/owner/reviews/available",
-};
+  switch (type) {
+    case "QUOTE_RECEIVED":
+    case "QUOTE_UPDATED":
+    case "DESIGNATED_REQUEST_REJECTED":
+    case "CARE_REQUEST_EXPIRING":
+      if (careRequestStatus === "OPEN") {
+        return "/owner/quotes";
+      }
 
-const SITTER_NOTIFICATION_ROUTES: NotificationRouteMap = {
-  DESIGNATED_REQUEST_RECEIVED: "/sitter/requests",
-  QUOTE_CONFIRMED: "/sitter/quotes",
-  CARE_REQUEST_CANCELED: "/sitter/quotes",
-  CARE_REQUEST_EXPIRED: "/sitter/quotes",
-  SITTER_CARE_STARTED: "/sitter/quotes",
-  SITTER_CARE_ENDING: "/sitter/quotes",
-  REVIEW_RECEIVED: "/sitter/my",
-};
+      if (careRequestStatus === "MATCHED" || careRequestStatus === "EXPIRED") {
+        return "/owner/quotes/history";
+      }
 
-export function getNotificationRoute(type: NotificationType, role: UserRole): string | null {
-  const routes = role === "OWNER" ? OWNER_NOTIFICTION_ROUTES : SITTER_NOTIFICATION_ROUTES;
+      return null;
 
-  return routes[type] ?? null;
+    case "OWNER_CARE_STARTED":
+    case "OWNER_CARE_ENDING":
+      return careRequestStatus === "MATCHED" ? "/owner/quotes/history" : null;
+
+    case "REVIEW_AVAILABLE":
+      if (reviewStatus === "AVAILABLE") {
+        return "/owner/reviews/available";
+      }
+
+      if (reviewStatus === "WRITTEN") {
+        return "/owner/reviews/written";
+      }
+
+      return null;
+
+    default:
+      return null;
+  }
+}
+
+export function getSitterNotificationRoute(
+  type: NotificationType,
+  relatedStatus: NotificationRelatedStatus,
+): string | null {
+  const { careRequestStatus, quoteId, rejectedRequestId, reviewStatus } = relatedStatus;
+
+  switch (type) {
+    case "DESIGNATED_REQUEST_RECEIVED":
+      if (rejectedRequestId) {
+        return "/sitter/quotes?tab=rejected";
+      }
+
+      if (careRequestStatus === "CANCELED") {
+        return null;
+      }
+
+      if (
+        quoteId &&
+        (careRequestStatus === "OPEN" ||
+          careRequestStatus === "MATCHED" ||
+          careRequestStatus === "EXPIRED")
+      ) {
+        return "/sitter/quotes?tab=sent";
+      }
+
+      if (careRequestStatus === "OPEN" && !quoteId) {
+        return "/sitter/requests";
+      }
+
+      return null;
+
+    case "QUOTE_CONFIRMED":
+    case "SITTER_CARE_STARTED":
+    case "SITTER_CARE_ENDING":
+      return careRequestStatus === "MATCHED" ? "/sitter/quotes?tab=sent" : null;
+
+    case "CARE_REQUEST_EXPIRED":
+      return careRequestStatus === "EXPIRED" ? "/sitter/quotes?tab=sent" : null;
+
+    case "CARE_REQUEST_CANCELED":
+      return null;
+
+    case "REVIEW_RECEIVED":
+      return reviewStatus === "WRITTEN" ? "/sitter/my" : null;
+
+    default:
+      return null;
+  }
+}
+
+export function getNotificationRoute(
+  type: NotificationType,
+  role: UserRole,
+  relatedStatus: NotificationRelatedStatus,
+): string | null {
+  return role === "OWNER"
+    ? getOwnerNotificationRoute(type, relatedStatus)
+    : getSitterNotificationRoute(type, relatedStatus);
 }
