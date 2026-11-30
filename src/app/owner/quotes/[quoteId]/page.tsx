@@ -394,7 +394,7 @@ export default function OwnerQuoteDetailPage() {
       </PageContainer>
 
       {/* 견적 상세 조회 상태 */}
-      {!isValidQuoteId || (isError && (isInvalidId || isQuoteNotFound)) ? (
+      {!isValidQuoteId || (isError && !isFetching && (isInvalidId || isQuoteNotFound)) ? (
         <PageContainer>
           <ErrorState
             variant="content"
