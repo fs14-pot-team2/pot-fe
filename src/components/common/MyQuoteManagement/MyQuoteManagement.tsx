@@ -120,8 +120,10 @@ export default function MyQuoteManagement({
 
   // 요청 상태에 따라 빈 견적 목록 안내 문구 구분
   const emptyQuoteMessage =
-    canFilterConfirmed && showConfirmedOnly
-      ? "확정된 견적서가 없어요."
+    isHistory && isMatched
+      ? showConfirmedOnly
+        ? "확정된 견적서가 없어요."
+        : "확정된 요청의 견적서 정보를 확인할 수 없어요."
       : isHistory && isExpired
         ? "받은 견적 없이 돌봄 요청이 만료되었어요."
         : "아직 도착한 견적서가 없어요.";
