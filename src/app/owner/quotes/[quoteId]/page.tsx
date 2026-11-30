@@ -14,6 +14,8 @@ import Modal from "@/components/ui/Modal/Modal";
 import SocialShare from "@/components/common/SocialShare/SocialShare";
 import ProfileImage from "@/components/ui/ProfileImage/ProfileImage";
 import QuoteStatus from "@/components/ui/QuoteStatus/QuoteStatus";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
 import Tag from "@/components/ui/Tag/Tag";
 import { useToast } from "@/components/ui/Toast/ToastProvider";
 
@@ -38,9 +40,9 @@ function useShareUrl() {
   );
 }
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error)) {
-    return "견적 정보를 불러오지 못했습니다.";
+    return undefined;
   }
 
   const code = error.response?.data?.code;
@@ -65,7 +67,7 @@ function getErrorMessage(error: unknown): string {
       return "팟트너 프로필 정보를 확인할 수 없습니다.";
 
     default:
-      return "견적 정보를 불러오지 못했습니다.";
+      return undefined;
   }
 }
 
@@ -379,7 +381,7 @@ export default function OwnerQuoteDetailPage() {
   // 양의 정수 형태의 견적 ID만 허용
   const isValidQuoteId = /^\d+$/.test(quoteId) && BigInt(quoteId) > 0n;
 
-  const { data, isPending, isError, error, refetch } = useQuoteDetail(quoteId);
+  const { data, isPending, isError, isFetching, error, refetch } = useQuoteDetail(quoteId);
 
   const isAccessForbidden =
     isAxiosError(error) &&
@@ -400,9 +402,9 @@ export default function OwnerQuoteDetailPage() {
         <PageContainer className={styles.feedback} role="alert">
           <p>올바르지 않은 견적 번호입니다.</p>
         </PageContainer>
-      ) : isPending ? (
-        <PageContainer className={styles.feedback} role="status">
-          <p>견적 정보를 불러오는 중입니다.</p>
+      ) : isPending || (isError && isFetching) ? (
+        <PageContainer>
+          <Loading variant="content" message="견적 정보를 불러오는 중입니다." />
         </PageContainer>
       ) : isError && isAccessForbidden ? (
         <PageContainer>
@@ -420,12 +422,13 @@ export default function OwnerQuoteDetailPage() {
           </section>
         </PageContainer>
       ) : isError ? (
-        <PageContainer className={styles.feedback} role="alert">
-          <p>{getErrorMessage(error)}</p>
-
-          <button type="button" onClick={() => void refetch()}>
-            다시 시도
-          </button>
+        <PageContainer>
+          <ErrorState
+            variant="content"
+            title="견적 정보를 불러오지 못했어요"
+            description={getErrorMessage(error)}
+            onAction={() => void refetch()}
+          />
         </PageContainer>
       ) : data ? (
         <QuoteDetailContent data={data} />
