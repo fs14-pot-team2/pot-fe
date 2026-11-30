@@ -313,6 +313,13 @@
 }
 
 @media (max-width: 480px) {
+  .buttonWrap {
+    flex-direction: column-reverse;
+  }
+
+  .buttonWrap > * {
+    width: 100%;
+  }
   .dateWrap {
     display: block;
   }
@@ -334,13 +341,5 @@
 
   .price {
     font-size: 20px;
-  }
-
-  .buttonWrap {
-    flex-direction: column-reverse;
-  }
-
-  .buttonWrap > * {
-    width: 100%;
   }
 }

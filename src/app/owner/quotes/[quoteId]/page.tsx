@@ -277,7 +277,7 @@ function QuoteDetailContent({ data }: { data: QuoteDetailResponse }) {
               </dl>
 
               <div className={styles.comment}>
-                <h2>견적 내용</h2>
+                <h2>견적 코멘트</h2>
                 <p>{quote.comment}</p>
               </div>
             </section>

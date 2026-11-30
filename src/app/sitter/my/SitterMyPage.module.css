@@ -1,23 +1,26 @@
 .page {
   width: 100%;
+  padding-top: 24px;
 }
 
 .titleArea {
+  display: flex;
+  align-items: center;
   width: 100%;
   max-width: 912px;
+  height: 56px;
   margin: 0 auto;
-  padding-block: 32px;
   box-sizing: border-box;
 }
 
 .title {
   font-size: 20px;
-  font-weight: var(--font-medium);
+  font-weight: var(--font-semibold);
 }
 
 .banner {
   width: 100%;
-  height: 150px;
+  height: 140px;
   background-color: var(--color-brand);
 }
 
@@ -116,12 +119,12 @@
 }
 
 @media (max-width: 768px) {
-  .titleArea {
-    padding-block: 24px;
+  .page {
+    padding-top: 20px;
   }
 
   .banner {
-    height: 160px;
+    height: 120px;
   }
 
   .content {
@@ -144,12 +147,12 @@
 }
 
 @media (max-width: 540px) {
-  .titleArea {
-    padding-block: 20px;
+  .page {
+    padding-top: 16px;
   }
 
   .banner {
-    height: 120px;
+    height: 100px;
   }
 
   .content {

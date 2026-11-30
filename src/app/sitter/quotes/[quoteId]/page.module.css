@@ -67,6 +67,7 @@
   grid-template-columns: minmax(0, 760px) minmax(220px, 300px);
   justify-content: space-between;
   gap: 29px;
+  margin-top: 28px;
 }
 
 .basicInfo {
@@ -207,6 +208,10 @@
 
   .hero {
     height: 120px;
+  }
+
+  .layout {
+    margin-top: 0;
   }
 
   .basicInfo {

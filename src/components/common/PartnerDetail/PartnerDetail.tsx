@@ -24,7 +24,7 @@ export default function PartnerDetail({
   afterService,
 }: PartnerDetailProps) {
   return (
-    <div className={styles.detail}>
+    <div className={styles.detail} data-partner-detail>
       <div className={styles.profile}>
         <PartnerProfile partner={partner} showDesignatedTag={showDesignatedTag} />
         <PartnerActivity partner={partner} />
