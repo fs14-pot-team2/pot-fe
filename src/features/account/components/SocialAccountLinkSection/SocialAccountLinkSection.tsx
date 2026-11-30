@@ -42,7 +42,7 @@ export default function SocialAccountLinkSection({ user }: SocialAccountLinkSect
   };
 
   return (
-    <section className={styles.section}>
+    <section>
       <h2 className={styles.title}>소셜 계정 연결</h2>
 
       <div className={styles.providers}>
