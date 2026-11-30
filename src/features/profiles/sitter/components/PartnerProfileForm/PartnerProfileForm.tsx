@@ -17,7 +17,7 @@ type PartnerProfileFormProps = {
   mode: "create" | "edit";
   initialValues?: PartnerProfileValues;
   isSubmitting?: boolean;
-  onSubmit: (values: PartnerProfileValues, imageFile: File | null) => void;
+  onSubmit: (values: PartnerProfileValues, imageFile: File | null) => Promise<void>;
   onCancel?: () => void;
 };
 
@@ -45,6 +45,7 @@ export default function PartnerProfileForm({
     control,
     handleSubmit,
     reset,
+    setValue,
     formState: { isValid },
   } = useForm<PartnerProfileValues>({
     defaultValues: initialValues ?? EMPTY_PROFILE_VALUES,
@@ -61,6 +62,7 @@ export default function PartnerProfileForm({
   );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const submittingRef = useRef(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const { showToast } = useToast();
@@ -82,10 +84,14 @@ export default function PartnerProfileForm({
   }, [previewUrl]);
 
   const handleImageClick = () => {
+    if (isSubmitting || submittingRef.current) return;
+
     fileInputRef.current?.click();
   };
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (isSubmitting || submittingRef.current) return;
+
     const file = event.target.files?.[0];
 
     if (!file) {
@@ -116,8 +122,24 @@ export default function PartnerProfileForm({
     setPreviewUrl(URL.createObjectURL(file));
   };
 
-  const handleFormSubmit = (values: PartnerProfileValues) => {
-    onSubmit(values, imageFile);
+  const handleImageRemove = () => {
+    if (isSubmitting || submittingRef.current) return;
+
+    setImageFile(null);
+    setPreviewUrl(null);
+    setValue("profileImageUrl", null);
+  };
+
+  const handleFormSubmit = async (values: PartnerProfileValues) => {
+    if (submittingRef.current || isSubmitting) return;
+
+    submittingRef.current = true;
+
+    try {
+      await onSubmit(values, imageFile);
+    } finally {
+      submittingRef.current = false;
+    }
   };
 
   return (
@@ -129,7 +151,10 @@ export default function PartnerProfileForm({
         )}
       </header>
 
-      <form className={styles.form} onSubmit={handleSubmit(handleFormSubmit)}>
+      <form
+        className={styles.form}
+        onSubmit={(event) => void handleSubmit(handleFormSubmit)(event)}
+      >
         <section className={`${styles.fieldSection} ${styles.imageSection}`}>
           <h2 className={styles.fieldTitle}>프로필 이미지</h2>
 
@@ -139,16 +164,35 @@ export default function PartnerProfileForm({
             accept=".jpg,.jpeg,.png,.webp"
             onChange={handleImageChange}
             hidden
+            disabled={isSubmitting}
           />
 
-          <button type="button" className={styles.imageButton} onClick={handleImageClick}>
+          <button
+            type="button"
+            className={styles.imageButton}
+            onClick={handleImageClick}
+            disabled={isSubmitting}
+          >
             <ProfileImage
               src={previewUrl ?? profileImageUrl}
               alt="팟트너 프로필 이미지"
-              sizes="(max-width: 768px) 100px, 160px"
+              sizes="160px"
               className={styles.profileImage}
             />
           </button>
+
+          {(previewUrl || profileImageUrl) && (
+            <Button
+              type="button"
+              variant="outlined"
+              size="sm"
+              className={styles.imageRemoveButton}
+              onClick={handleImageRemove}
+              disabled={isSubmitting}
+            >
+              이미지 제거
+            </Button>
+          )}
         </section>
 
         <Controller
@@ -199,11 +243,7 @@ export default function PartnerProfileForm({
               label="한 줄 소개"
               required
               value={field.value}
-              onChange={(value) => {
-                if (countWithoutSpaces(value) <= 18) {
-                  field.onChange(value);
-                }
-              }}
+              onChange={field.onChange}
               className={styles.fieldSection}
               placeholder="한 줄 소개를 입력해 주세요"
               error={fieldState.error?.message}
@@ -228,6 +268,8 @@ export default function PartnerProfileForm({
               label="상세 설명"
               value={field.value}
               onChange={field.onChange}
+              characterCount={countWithoutSpaces(field.value)}
+              characterLimit={1000}
               className={`${styles.fieldSection} ${styles.descriptionField}`}
               placeholder="상세 내용을 입력해 주세요"
               error={fieldState.error?.message}
@@ -250,12 +292,13 @@ export default function PartnerProfileForm({
           render={({ field, fieldState }) => (
             <section className={styles.fieldSection}>
               <div>
-                <h2 className={styles.fieldTitle}>
-                  제공 서비스{" "}
-                  <span className={styles.requiredMark}>
-                    * <span className={styles.selectionGuide}> 복수 선택 가능</span>
-                  </span>
+                <h2 className={`${styles.fieldTitle} ${styles.selectionTitle}`}>
+                  제공 서비스 <span className={styles.requiredMark}>*</span>
                 </h2>
+
+                <p className={styles.selectionGuide}>
+                  제공 서비스는 복수 선택 가능하며, 언제든 수정 가능해요!
+                </p>
 
                 {fieldState.error && (
                   <p className={styles.errorMessage}>{fieldState.error.message}</p>
@@ -332,21 +375,22 @@ export default function PartnerProfileForm({
             };
 
             return (
-              <section className={styles.fieldSection}>
+              <section className={`${styles.fieldSection} ${styles.lastFieldSection}`}>
                 <div>
-                  <h2 className={styles.fieldTitle}>
-                    서비스 가능 지역{" "}
-                    <span className={styles.requiredMark}>
-                      * <span className={styles.selectionGuide}> 복수 선택 가능</span>
-                    </span>
+                  <h2 className={`${styles.fieldTitle} ${styles.selectionTitle}`}>
+                    서비스 가능 지역 <span className={styles.requiredMark}>*</span>
                   </h2>
+
+                  <p className={styles.selectionGuide}>
+                    서비스 가능 지역은 복수 선택 가능하며, 언제든 수정 가능해요!
+                  </p>
 
                   {fieldState.error && (
                     <p className={styles.errorMessage}>{fieldState.error.message}</p>
                   )}
                 </div>
 
-                <div className={`${styles.chipGroup} ${styles.serviceChipGroup}`}>
+                <div className={`${styles.chipGroup} ${styles.regionChipGroup}`}>
                   <FilterChip
                     label="전국"
                     selected={isNationwideSelected}
@@ -371,7 +415,7 @@ export default function PartnerProfileForm({
 
         <div className={styles.actionButtons}>
           <Button type="submit" disabled={isSubmitting || !isValid} className={styles.actionButton}>
-            저장하기
+            {isSubmitting ? "저장 중…" : "저장하기"}
           </Button>
 
           {!isCreateMode && (

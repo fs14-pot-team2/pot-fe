@@ -146,7 +146,9 @@ export default function SitterAccountEditPage() {
     let shouldNavigate = false;
 
     try {
-      await updateAccountMutation.mutateAsync(input);
+      if (Object.keys(input).length > 0) {
+        await updateAccountMutation.mutateAsync(input);
+      }
 
       clearAccountVerification();
 
@@ -217,12 +219,6 @@ export default function SitterAccountEditPage() {
 
     if (values.password.length > 0) {
       input.password = values.password;
-    }
-
-    if (Object.keys(input).length === 0) {
-      clearAccountVerification();
-      router.replace("/sitter/my");
-      return;
     }
 
     await saveAccount(input);
