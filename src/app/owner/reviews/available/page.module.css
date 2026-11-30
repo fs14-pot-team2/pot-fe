@@ -37,8 +37,14 @@
   padding-top: 8px;
 }
 
+.listArea {
+  display: flex;
+  flex-direction: column;
+}
+
 .feedback {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
   min-height: 420px;
