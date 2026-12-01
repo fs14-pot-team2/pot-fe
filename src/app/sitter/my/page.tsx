@@ -90,6 +90,7 @@ export default function SitterMyPage() {
                 <div className={styles.actions}>
                   <Link
                     href="/sitter/profile/edit"
+                    replace
                     className={`${styles.actionButton} ${styles.primaryAction}`}
                   >
                     <span>내 프로필 수정</span>
@@ -163,7 +164,7 @@ export default function SitterMyPage() {
         onClose={() => setIsPasswordModalOpen(false)}
         onVerified={() => {
           completeAccountVerification();
-          router.push("/sitter/account/edit");
+          router.replace("/sitter/account/edit");
         }}
       />
     </PageMain>
