@@ -188,9 +188,11 @@ export default function SitterQuoteDetailPage() {
       <QuoteDetailLayout>
         <div className={styles.layout}>
           <section className={styles.basicInfo} aria-label="견적 기본 정보">
-            <div className={styles.tagRow}>
-              {isDesignated && <Tag variant="designated" size="md" />}
-            </div>
+            {isDesignated && (
+              <div className={styles.tagRow}>
+                <Tag variant="designated" size="md" />
+              </div>
+            )}
 
             <div className={styles.ownerRow}>
               <h2>{owner.nickname} 팟오너</h2>
