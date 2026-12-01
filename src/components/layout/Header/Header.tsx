@@ -177,7 +177,15 @@ export default function Header({
       returnTo: returnPathRef.current,
     });
 
-    router.push(`/owner/account/edit?${params.toString()}`);
+    const editPath = `/owner/account/edit?${params.toString()}`;
+    const sourcePath = new URL(returnPathRef.current, window.location.href).pathname;
+
+    if (pathname === "/owner/profile" && sourcePath === pathname) {
+      router.replace(editPath);
+      return;
+    }
+
+    router.push(editPath);
   };
 
   // 쪽지 패널 열기/닫기

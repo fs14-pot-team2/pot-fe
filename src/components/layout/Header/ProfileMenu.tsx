@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import styles from "./ProfileMenu.module.css";
 
@@ -20,6 +21,8 @@ export default function ProfileMenu({
   onOpenAccount,
   onLogout,
 }: ProfileMenuProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -89,6 +92,14 @@ export default function ProfileMenu({
                 href="/owner/profile"
                 className={styles.menuItem}
                 onClick={() => setIsOpen(false)}
+                onNavigate={(event) => {
+                  event.preventDefault();
+                  if (pathname === "/owner/profile") return;
+
+                  const { pathname: sourcePath, search, hash } = window.location;
+                  const params = new URLSearchParams({ returnTo: sourcePath + search + hash });
+                  router.push(`/owner/profile?${params.toString()}`);
+                }}
               >
                 프로필 관리
               </Link>
