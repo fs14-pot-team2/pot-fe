@@ -1,11 +1,11 @@
 "use client";
 
-import PageContainer from "@/components/layout/Page/PageContainer";
-
-import PageMain from "@/components/layout/Page/PageMain";
-
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
+
+import PageContainer from "@/components/layout/Page/PageContainer";
+import PageMain from "@/components/layout/Page/PageMain";
 
 import Button from "@/components/ui/Button/Button";
 import ErrorState from "@/components/ui/ErrorState/ErrorState";
@@ -19,7 +19,12 @@ import {
   useUpdateCareRequest,
 } from "@/features/care-requests/owner/hooks/useCareRequests";
 
-import type { CreateCareRequestInput } from "@/features/care-requests/owner/types/careRequest";
+import type {
+  ActiveCareRequestResponse,
+  CreateCareRequestInput,
+} from "@/features/care-requests/owner/types/careRequest";
+
+import { useActiveQuotes } from "@/features/quotes/owner/hooks/useActiveQuotes";
 
 import styles from "../new/page.module.css";
 
@@ -28,24 +33,75 @@ interface ApiErrorResponse {
   message?: string;
 }
 
+type EditableCareRequest = NonNullable<ActiveCareRequestResponse["careRequest"]>;
+
 export default function EditCareRequestPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const { data, isLoading, isError, isFetching, refetch } = useActiveCareRequest();
+  // 최초 접근이 허용된 요청을 보존하여 재조회 시 작성값 유실 방지
+  const [editableRequest, setEditableRequest] = useState<EditableCareRequest | null>(null);
+
+  const activeRequestQuery = useActiveCareRequest();
+  const activeRequest = activeRequestQuery.data;
+
+  const careRequest =
+    activeRequest?.hasActiveCareRequest === true ? activeRequest.careRequest : null;
+
+  const canCheckQuotes =
+    activeRequestQuery.isFetchedAfterMount && activeRequestQuery.isSuccess && Boolean(careRequest);
+
+  const activeQuotesQuery = useActiveQuotes(canCheckQuotes);
+  const activeQuotes = activeQuotesQuery.data;
+
+  const quoteCount =
+    activeQuotesQuery.isFetchedAfterMount &&
+    activeQuotesQuery.isSuccess &&
+    careRequest?.id &&
+    activeQuotes?.careRequest?.id === careRequest.id &&
+    Array.isArray(activeQuotes.quotes)
+      ? activeQuotes.quotes.length
+      : null;
 
   const { mutateAsync: updateCareRequest, isPending: isUpdating } = useUpdateCareRequest();
 
-  const handleSubmit = async (values: CreateCareRequestInput): Promise<void> => {
-    const careRequest = data?.careRequest;
+  // 최초 진입 시에만 수정 가능 여부 검증 및 초기값 확정
+  if (
+    !editableRequest &&
+    careRequest &&
+    canCheckQuotes &&
+    quoteCount === 0 &&
+    !activeRequestQuery.isFetching &&
+    !activeQuotesQuery.isFetching
+  ) {
+    setEditableRequest(careRequest);
+  }
 
-    if (!careRequest || isUpdating) {
+  const handleSubmit = async (values: CreateCareRequestInput): Promise<void> => {
+    if (!editableRequest || isUpdating) {
+      return;
+    }
+
+    // 기존 요청이 종료되거나 다른 요청으로 변경된 경우
+    if (activeRequestQuery.isSuccess && careRequest?.id !== editableRequest.id) {
+      showToast({
+        message: "현재 상태에서는 돌봄 요청을 수정할 수 없습니다.",
+      });
+      return;
+    }
+
+    // 수정 페이지 진입 이후 실제 견적이 도착한 경우
+    if (quoteCount !== null && quoteCount > 0) {
+      showToast({
+        message: "견적을 받은 돌봄 요청은 수정할 수 없습니다.",
+      });
       return;
     }
 
     try {
+      // 조회 오류나 상태 변경 가능성에 대해서는 기존 서버 검증 유지
       await updateCareRequest({
-        careRequestId: careRequest.id,
+        careRequestId: editableRequest.id,
         input: values,
       });
 
@@ -161,37 +217,67 @@ export default function EditCareRequestPage() {
     </PageMain>
   );
 
-  if (isLoading || (isError && isFetching)) {
+  // 최초 접근이 허용되기 전까지만 접근 제한 UI 표시
+  if (!editableRequest) {
+    const isCheckingAccess =
+      !activeRequestQuery.isFetchedAfterMount ||
+      activeRequestQuery.isFetching ||
+      (canCheckQuotes && (!activeQuotesQuery.isFetchedAfterMount || activeQuotesQuery.isFetching));
+
+    if (isCheckingAccess) {
+      return (
+        <PageMain variant="fullWidth">
+          <Loading variant="full" message="돌봄 요청을 확인하고 있어요" />
+        </PageMain>
+      );
+    }
+
+    const hasNoActiveRequest =
+      activeRequest?.hasActiveCareRequest === false && activeRequest.careRequest === null;
+
+    if (!activeRequestQuery.isSuccess || (!hasNoActiveRequest && quoteCount === null)) {
+      return (
+        <PageMain variant="fullWidth">
+          <ErrorState
+            variant="page"
+            title="돌봄 요청을 수정할 수 없어요"
+            description="현재 인증 또는 요청 상태를 확인할 수 없어요."
+            onAction={() => {
+              void activeRequestQuery.refetch();
+
+              if (canCheckQuotes) {
+                void activeQuotesQuery.refetch();
+              }
+            }}
+          />
+        </PageMain>
+      );
+    }
+
+    if (!careRequest) {
+      return renderFeedback(
+        "수정할 돌봄 요청이 없어요",
+        "진행 중인 돌봄 요청이 없습니다.",
+        "돌봄 요청하러 가기",
+        () => router.push("/owner/requests/new"),
+      );
+    }
+
+    if (quoteCount !== null && quoteCount > 0) {
+      return renderFeedback(
+        "돌봄 요청을 수정할 수 없어요",
+        "견적이 도착한 돌봄 요청은 수정할 수 없어요.",
+        "요청한 견적 현황으로 돌아가기",
+        () => router.push("/owner/quotes"),
+      );
+    }
+
     return (
       <PageMain variant="fullWidth">
         <Loading variant="full" message="돌봄 요청을 확인하고 있어요" />
       </PageMain>
     );
   }
-
-  if (isError) {
-    return (
-      <PageMain variant="fullWidth">
-        <ErrorState
-          variant="page"
-          title="돌봄 요청을 수정할 수 없어요"
-          description="현재 인증 또는 요청 상태를 확인할 수 없어요."
-          onAction={() => void refetch()}
-        />
-      </PageMain>
-    );
-  }
-
-  if (!data?.hasActiveCareRequest || !data.careRequest) {
-    return renderFeedback(
-      "수정할 돌봄 요청이 없어요",
-      "진행 중인 돌봄 요청이 없습니다.",
-      "돌봄 요청하러 가기",
-      () => router.push("/owner/requests/new"),
-    );
-  }
-
-  const careRequest = data.careRequest;
 
   return (
     <PageMain>
@@ -204,9 +290,9 @@ export default function EditCareRequestPage() {
           </header>
 
           <CareRequestForm
-            key={careRequest.id}
+            key={editableRequest.id}
             mode="edit"
-            initialValues={careRequest}
+            initialValues={editableRequest}
             isSubmitting={isUpdating}
             onSubmit={handleSubmit}
           />

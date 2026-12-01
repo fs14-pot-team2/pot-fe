@@ -9,10 +9,11 @@ export const activeQuotesKeys = {
   detail: () => [...activeQuotesKeys.all, "detail"] as const,
 };
 
-export function useActiveQuotes() {
+export function useActiveQuotes(enabled = true) {
   return useQuery({
     queryKey: activeQuotesKeys.detail(),
     queryFn: getActiveQuotes,
+    enabled,
     retry: false,
   });
 }

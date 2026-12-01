@@ -5,6 +5,8 @@ import Image from "next/image";
 import Loading from "@/components/ui/Loading/Loading";
 import { formatRelativeTime } from "@/utils/dateFormat";
 import styles from "./NotificationPanel.module.css";
+import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
 
 import type { NotificationType } from "@/features/notifications/types/notification";
 
@@ -131,15 +133,14 @@ export default function NotificationPanel({
             className={styles.loading}
           />
         ) : hasError ? (
-          <div className={styles.error}>
-            <p>알림을 불러오지 못했어요.</p>
-
-            <button type="button" className={styles.retryButton} onClick={onRetry}>
-              다시 시도
-            </button>
-          </div>
+          <ErrorState
+            variant="content"
+            title="알림을 불러오지 못했어요."
+            description="잠시 후 다시 시도해 주세요."
+            onAction={onRetry}
+          />
         ) : notifications.length === 0 ? (
-          <p className={styles.emptyMessage}>새로운 알림이 없어요.</p>
+          <EmptyState messages={["새로운 알림이 없어요."]} />
         ) : (
           <ul className={styles.list}>
             {notifications.map((notification) => (

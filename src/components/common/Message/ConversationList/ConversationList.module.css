@@ -36,13 +36,6 @@
   text-align: center;
 }
 
-.errorText {
-  margin: 0;
-  color: #777;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 .retryButton {
   padding: 8px 16px;
   border: 1px solid #a7a984;
