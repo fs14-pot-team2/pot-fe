@@ -4,6 +4,9 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 
 import MessageItem from "../MessageItem/MessageItem";
 import type { Message } from "@/features/messages/types/message";
+import EmptyState from "@/components/ui/EmptyState/EmptyState";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
+import Loading from "@/components/ui/Loading/Loading";
 
 import styles from "./MessageList.module.css";
 
@@ -147,16 +150,17 @@ export default function MessageList({
   return (
     <div className={styles.container}>
       {isLoading ? (
-        <div className={styles.feedback} role="status">
-          쪽지를 불러오는 중이에요.
+        <div className={styles.state}>
+          <Loading variant="content" message="쪽지를 불러오는 중이에요." />
         </div>
       ) : isError ? (
-        <div className={styles.feedback}>
-          <p>쪽지를 불러오지 못했어요.</p>
-
-          <button type="button" className={styles.retryButton} onClick={onRetry}>
-            다시 시도
-          </button>
+        <div className={styles.state}>
+          <ErrorState
+            variant="content"
+            title="쪽지를 불러오지 못했어요."
+            description="잠시 후 다시 시도해 주세요."
+            onAction={onRetry}
+          />
         </div>
       ) : (
         <div
@@ -184,9 +188,10 @@ export default function MessageList({
           )}
 
           {messages.length === 0 ? (
-            <div className={styles.empty}>
-              <p>아직 주고받은 쪽지가 없어요.</p>
-              <p>첫 번째 쪽지를 보내보세요!</p>
+            <div className={styles.state}>
+              <EmptyState
+                messages={["아직 주고받은 쪽지가 없어요.", "첫 번째 쪽지를 보내보세요!"]}
+              />
             </div>
           ) : (
             <ul className={styles.list}>

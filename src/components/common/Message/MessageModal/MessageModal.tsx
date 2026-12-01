@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import ConversationList from "../ConversationList/ConversationList";
 import MessageList from "../MessageList/MessageList";
 import MessageComposer from "../MessageComposer/MessageComposer";
+import ErrorState from "@/components/ui/ErrorState/ErrorState";
 
 import {
   useConversations,
@@ -420,13 +421,13 @@ export default function MessageModal({ isOpen, onClose, initialUser = null }: Me
         {selectedConversation ? (
           <div className={styles.conversationView}>
             {isInvalidConversation ? (
-              <div className={styles.errorState}>
-                <p>대화방을 찾을 수 없어요.</p>
-
-                <button type="button" className={styles.retryButton} onClick={handleBack}>
-                  목록으로 돌아가기
-                </button>
-              </div>
+              <ErrorState
+                variant="content"
+                title="대화방을 찾을 수 없어요."
+                description="목록으로 돌아가 다시 선택해 주세요."
+                actionLabel="목록으로 돌아가기"
+                onAction={handleBack}
+              />
             ) : (
               <>
                 <MessageList
