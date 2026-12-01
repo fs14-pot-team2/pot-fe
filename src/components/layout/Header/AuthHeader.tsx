@@ -18,6 +18,7 @@ import {
 } from "@/features/notifications/hooks/useNotifications";
 
 import { getNotificationRoute } from "@/features/notifications/utils/getNotificationRoute";
+import { getNotificationUnavailableMessage } from "@/features/notifications/utils/getNotificationUnavailableMessage";
 
 import { messageKeys, useUnreadMessageStatus } from "@/features/messages/hooks/useMessages";
 
@@ -170,7 +171,7 @@ export default function AuthHeader() {
 
       if (!route) {
         showToast({
-          message: "현재 이동할 수 없는 알림입니다.",
+          message: getNotificationUnavailableMessage(notification.type, user.role, relatedStatus),
         });
 
         return false;
