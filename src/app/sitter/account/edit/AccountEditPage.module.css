@@ -1,0 +1,89 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  gap: 32px;
+}
+
+.title {
+  margin: 0;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 32px;
+  font-weight: var(--font-medium);
+}
+
+.field {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.label {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: var(--font-medium);
+}
+
+.email {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* 공통 Input을 감싸는 각 입력 영역의 구분선 */
+.form > div:not(.actions) {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.form label {
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: var(--font-medium);
+}
+
+.form input {
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.button {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .title {
+    padding-bottom: 20px;
+    font-size: 24px;
+  }
+
+  .label,
+  .form label {
+    font-size: 18px;
+  }
+
+  .email {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .form {
+    max-width: none;
+  }
+
+  .form input {
+    font-size: 14px;
+  }
+
+  .email {
+    font-size: 14px;
+  }
+}

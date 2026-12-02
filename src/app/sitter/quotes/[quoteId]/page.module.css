@@ -1,0 +1,303 @@
+.main {
+  --quote-detail-spacing: 24px;
+  padding-block: var(--quote-detail-spacing) var(--page-padding-bottom);
+  background-color: var(--color-bg);
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.accessFeedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: 48px 20px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.accessTitle {
+  margin: 0;
+  color: #262524;
+  font-size: 24px;
+  font-weight: var(--font-bold);
+  line-height: 1.4;
+}
+
+.accessDescription {
+  margin: 12px 0 0;
+  color: #777;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.accessFeedback .accessAction {
+  width: auto;
+  max-width: 100%;
+  margin-top: 24px;
+  padding-inline: 24px;
+  word-break: keep-all;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  height: 56px;
+}
+
+.pageHeader h1 {
+  font-size: 20px;
+  font-weight: var(--font-semibold);
+}
+
+.hero {
+  width: 100%;
+  height: 140px;
+  background-color: var(--color-brand);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) minmax(220px, 300px);
+  justify-content: space-between;
+  gap: 29px;
+  margin-top: 28px;
+}
+
+.basicInfo {
+  width: 100%;
+  max-width: 800px;
+}
+
+.tagRow {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin-bottom: 20px;
+}
+
+.ownerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d3d4c2;
+}
+
+.ownerRow h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--font-medium);
+  overflow-wrap: anywhere;
+}
+
+.quoteInfo {
+  width: 100%;
+}
+
+.priceRow {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  margin: 0;
+  padding: 20px 0;
+  border-bottom: 1px solid #d3d4c2;
+}
+
+.priceRow dt {
+  font-size: 20px;
+  font-weight: var(--font-semibold);
+}
+
+.priceRow dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--font-bold);
+}
+
+.commentBlock {
+  padding: 20px 0;
+  border-bottom: 1px solid #d3d4c2;
+}
+
+.commentBlock h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: var(--font-semibold);
+}
+
+.commentBlock p {
+  margin: 0;
+  color: #555;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.careInfo {
+  margin-top: 28px;
+}
+
+.careInfo > section {
+  padding: 0;
+}
+
+.shareArea {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  align-self: start;
+  min-width: 0;
+  margin-top: 50px;
+}
+
+.ownerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.editButton {
+  width: 40px;
+  height: 40px;
+}
+
+.editButton img {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .careInfo {
+    padding-bottom: 30px;
+    border-bottom: 1px solid #d3d4c2;
+  }
+
+  .shareArea {
+    position: static;
+    top: auto;
+    width: 100%;
+    max-width: 280px;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .main {
+    --quote-detail-spacing: 20px;
+  }
+
+  .content {
+    padding-top: 32px;
+  }
+
+  .hero {
+    height: 120px;
+  }
+
+  .layout {
+    margin-top: 0;
+  }
+
+  .basicInfo {
+    max-width: none;
+  }
+
+  .ownerRow h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 540px) {
+  .main {
+    --quote-detail-spacing: 16px;
+  }
+
+  .pageHeader h1 {
+    font-size: 18px;
+  }
+
+  .content {
+    padding-top: 24px;
+  }
+
+  .hero {
+    height: 100px;
+  }
+
+  .layout {
+    gap: 28px;
+  }
+
+  .tagRow {
+    margin-bottom: 16px;
+  }
+
+  .ownerRow {
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+
+  .ownerRow h2 {
+    font-size: 18px;
+  }
+
+  .priceRow {
+    grid-template-columns: 90px 1fr;
+    padding: 18px 0;
+  }
+
+  .priceRow dt,
+  .commentBlock h2 {
+    font-size: 16px;
+  }
+
+  .priceRow dd {
+    font-size: 18px;
+  }
+
+  .commentBlock {
+    padding: 18px 0;
+  }
+
+  .commentBlock p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .careInfo {
+    margin-top: 24px;
+  }
+
+  .careInfo h2 {
+    font-size: 16px;
+  }
+
+  .accessFeedback {
+    min-height: 240px;
+    padding: 32px 12px;
+  }
+
+  .accessTitle {
+    font-size: 20px;
+  }
+
+  .accessDescription {
+    font-size: 14px;
+  }
+}

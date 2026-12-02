@@ -1,14 +1,80 @@
-* {
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css");
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: #173c2b;
-  background: #f7faf7;
+
+/* Scrollbar */
+*::-webkit-scrollbar {
+  width: 12px;
 }
-main {
-  max-width: 960px;
+
+*::-webkit-scrollbar-track {
+  background: var(--color-bg-tag);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 10px;
+  border: 3px solid var(--color-bg-tag);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Pretendard", sans-serif;
+  background-color: var(--color-bg);
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 80px 24px;
+  padding: 0 40px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 20px;
+  }
+}
+
+:root {
+  --header-height: 88px;
+  --page-padding-top: 48px;
+  --page-padding-bottom: 100px;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --page-padding-top: 40px;
+    --page-padding-bottom: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-height: 72px;
+  }
+}
+
+@media (max-width: 540px) {
+  :root {
+    --header-height: 54px;
+    --page-padding-top: 28px;
+    --page-padding-bottom: 64px;
+  }
 }

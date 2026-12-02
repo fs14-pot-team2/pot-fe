@@ -1,0 +1,452 @@
+.main {
+  --quote-detail-spacing: 24px;
+  padding-block: var(--quote-detail-spacing) var(--page-padding-bottom);
+  background-color: var(--color-bg, #fefdf9);
+}
+
+/* 페이지 제목 */
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+}
+
+.pageHeader h1 {
+  font-size: 20px;
+  font-weight: var(--font-semibold);
+}
+
+/* 올리브색 영역 */
+
+.hero {
+  width: 100%;
+  height: 140px;
+  background-color: var(--color-brand, #6e7048);
+}
+
+/* 전체 콘텐츠 */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 760px) minmax(220px, 300px);
+  justify-content: space-between;
+  gap: 29px;
+  margin-top: 28px;
+}
+
+.detail {
+  min-width: 0;
+}
+
+/* 팟트너 프로필 */
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 지정 견적 요청 + 견적 상태 */
+
+.profileTopWrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 28px;
+  margin-bottom: 20px;
+}
+
+.designatedTag {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.quoteStatus {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+/* 프로필 이미지 */
+
+.avatar {
+  width: 84px;
+  flex-shrink: 0;
+}
+
+/* 한 줄 소개 */
+
+.introductionRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  padding-bottom: 20px;
+}
+
+.introduction {
+  min-width: 0;
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--font-semibold);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 팟트너 정보 */
+
+.sitterInfo {
+  padding: 20px 0;
+  border-top: 1px solid #d3d4c2;
+  border-bottom: 1px solid #d3d4c2;
+}
+
+.nickname {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+
+.nickname strong {
+  min-width: 0;
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+
+.partnerIcon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.gender {
+  color: #808080;
+  font-size: 14px;
+}
+
+/* 별점 + 리뷰 + 확정 건수 */
+
+.activity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  color: #777;
+  font-size: 13px;
+}
+
+.rating {
+  color: #e9a322;
+}
+
+.reviewCount {
+  color: #999;
+}
+
+.separator {
+  width: 1px;
+  height: 12px;
+  background-color: #ddd;
+}
+
+/* 견적 정보 */
+
+.quoteSection {
+  border-bottom: 1px solid #d3d4c2;
+}
+
+.priceWrap {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  margin: 0;
+  padding: 20px 0;
+}
+
+.priceWrap dt {
+  font-size: 20px;
+  font-weight: var(--font-semibold);
+}
+
+.priceWrap dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--font-bold);
+}
+
+.comment {
+  padding: 20px 0;
+  border-top: 1px solid #d3d4c2;
+}
+
+.comment h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: var(--font-semibold);
+}
+
+.comment p {
+  margin: 0;
+  color: #555;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 돌봄 정보 */
+
+.careInfo {
+  margin-top: 28px;
+}
+
+.careInfo > section {
+  padding: 0;
+}
+
+/* 오른쪽 액션 영역 - 데스크톱 Sticky */
+
+.shareArea {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  align-self: start;
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  min-width: 0;
+  height: max-content;
+  max-height: calc(100dvh - var(--header-height) - 48px);
+  margin-top: 50px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* 견적 확정 버튼 + 쪽지 버튼 */
+
+.confirmArea {
+  --quote-action-size: 60px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.confirmArea .confirmButton {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: var(--quote-action-size);
+  padding: 8px 12px;
+  line-height: 1.4;
+}
+
+/* 쪽지 버튼 - PC, 태블릿, 모바일 모두 1:1 */
+
+.messageButton {
+  display: flex;
+  flex: 0 0 var(--quote-action-size);
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+
+  width: var(--quote-action-size);
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: 0;
+
+  border: 1px solid var(--color-brand, #6e7048);
+  border-radius: 12px;
+  background-color: var(--color-bg, #fefdf9);
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.messageButton:hover:not(:disabled) {
+  background-color: #f3f0e6;
+}
+
+.messageButton:focus-visible {
+  outline: 2px solid var(--color-brand, #6e7048);
+  outline-offset: 2px;
+}
+
+.messageButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* public/icons/ic_message.svg */
+
+.messageButton img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* 견적 확정 모달 버튼 */
+
+.confirmModalActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+
+.confirmModalActions > button {
+  width: 100px;
+  min-width: 100px;
+}
+
+/* 공유하기 */
+
+.socialShare {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* 1024px 이하: Sticky 해제 */
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .careInfo {
+    padding-bottom: 30px;
+    border-bottom: 1px solid #d3d4c2;
+  }
+
+  .shareArea {
+    position: static;
+    top: auto;
+    align-self: auto;
+
+    height: auto;
+    max-height: none;
+    width: 100%;
+    margin-top: 0;
+
+    overflow: visible;
+  }
+
+  .socialShare {
+    order: 1;
+    max-width: 280px;
+  }
+
+  .confirmArea {
+    order: 2;
+  }
+}
+
+/* 태블릿 */
+
+@media (max-width: 768px) {
+  .main {
+    --quote-detail-spacing: 20px;
+  }
+
+  .content {
+    padding-top: 32px;
+  }
+
+  .hero {
+    height: 120px;
+  }
+
+  .layout {
+    margin-top: 0;
+  }
+
+  .introduction {
+    font-size: 20px;
+  }
+}
+
+/* 모바일 */
+
+@media (max-width: 540px) {
+  .main {
+    --quote-detail-spacing: 16px;
+  }
+
+  .pageHeader h1 {
+    font-size: 18px;
+  }
+
+  .content {
+    padding-top: 24px;
+  }
+
+  .hero {
+    height: 100px;
+  }
+
+  .layout {
+    gap: 28px;
+  }
+
+  .profileTopWrap {
+    margin-bottom: 16px;
+  }
+
+  .introduction {
+    font-size: 18px;
+    letter-spacing: -0.1px;
+  }
+
+  .priceWrap {
+    grid-template-columns: 90px 1fr;
+    padding: 18px 0;
+  }
+
+  .priceWrap dt,
+  .comment h2 {
+    font-size: 16px;
+  }
+
+  .priceWrap dd {
+    font-size: 18px;
+  }
+
+  .comment {
+    padding: 18px 0;
+  }
+
+  .comment p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .careInfo {
+    margin-top: 24px;
+  }
+
+  .careInfo h2 {
+    font-size: 16px;
+  }
+}

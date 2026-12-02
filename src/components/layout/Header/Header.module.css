@@ -1,0 +1,229 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: var(--header-height);
+  border-bottom: 1px solid #d3d4c2;
+  background-color: var(--color-bg);
+  color: #111111;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-left: 64px;
+  margin-right: auto;
+}
+
+.navLink {
+  font-size: 18px;
+  font-weight: var(--font-semibold);
+  color: #707070;
+  white-space: nowrap;
+}
+
+.navLinkActive {
+  color: #111111;
+}
+
+.loginButton {
+  width: 116px;
+}
+
+/* 알림 */
+
+.notificationWrapper {
+  position: relative;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.notificationButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+/* 쪽지 */
+
+.messageButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  margin-right: 24px;
+}
+
+/*
+ * 미확인 쪽지 빨간 점
+ *
+ * 알림 SVG:
+ * viewBox 36x36, 점 중심 (25.5, 6.5), 반지름 4.5
+ *
+ * 실제 헤더의 SVG 렌더링 크기: 24x24
+ * 따라서 점 지름 6px, 색상 #FF3B30
+ *
+ * 36x36 버튼을 기준으로 알림 SVG의 점과
+ * 동일한 위치에 배치
+ */
+
+.messageButton[data-unread="true"]::after {
+  content: "";
+  position: absolute;
+
+  top: 7.33px;
+  right: 10px;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+  background-color: #ff3b30;
+
+  pointer-events: none;
+}
+
+/* 알림 패널 */
+
+.notificationPanel {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+  z-index: 110;
+}
+
+/* 로고 */
+
+.logoLink {
+  display: flex;
+  align-items: center;
+}
+
+.logoLink,
+.nav,
+.notificationWrapper,
+.notificationButton,
+.messageButton,
+.menuButton,
+.loginButton {
+  flex-shrink: 0;
+}
+
+.tabletLogo,
+.mobileLogo,
+.menuButton {
+  display: none;
+}
+
+/* 좁은 PC 화면 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .inner {
+    padding: 0 20px;
+  }
+
+  .nav {
+    gap: 40px;
+    margin-left: 32px;
+  }
+
+  .navLink {
+    font-size: 16px;
+  }
+
+  .messageButton {
+    margin-right: 8px;
+  }
+}
+
+/* 태블릿 */
+
+@media (max-width: 768px) {
+  .inner {
+    padding: 0 20px;
+  }
+
+  .logoLink {
+    margin-right: auto;
+  }
+
+  .nav,
+  .loginButton {
+    display: none;
+  }
+
+  .desktopLogo {
+    display: none;
+  }
+
+  .tabletLogo {
+    display: block;
+  }
+
+  .messageButton {
+    margin-right: 12px;
+  }
+
+  .notificationPanel {
+    position: fixed;
+    top: calc(var(--header-height) + 8px);
+    right: 16px;
+    width: min(320px, calc(100vw - 32px));
+  }
+
+  .menuButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-left: 12px;
+  }
+}
+
+/* 모바일 */
+
+@media (max-width: 540px) {
+  .tabletLogo {
+    display: none;
+  }
+
+  .mobileLogo {
+    display: block;
+  }
+}
+
+@media (max-width: 320px) {
+  .inner {
+    padding: 0 12px;
+  }
+
+  .notificationWrapper {
+    margin-right: 4px;
+  }
+
+  .messageButton {
+    margin-right: 8px;
+  }
+
+  .menuButton {
+    margin-left: 8px;
+  }
+}
