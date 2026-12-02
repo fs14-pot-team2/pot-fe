@@ -8,7 +8,7 @@
 
 Next.js · React · TypeScript
 
-[서비스 바로가기 (Preview)](https://pot-fe-git-develop-plantontrust.vercel.app/) ·
+[서비스 바로가기](https://pot-fe.vercel.app/) ·
 [프로젝트 소개](https://github.com/fs14-pot-team2) ·
 [Backend](https://github.com/fs14-pot-team2/pot-be)
 
@@ -286,6 +286,7 @@ QueryClient 캐시 및 SSE 연결을 정리하고,
 
 알림과 쪽지 기능에서 각각 실시간 연결을 생성하지 않고,
 공통 SSE Listener를 통해 동일한 연결을 재사용하도록 구현했습니다.
+SSE 연결은 로그인 상태와 `NEXT_PUBLIC_SSE_ENABLED=true` 설정이 필요합니다.
 
 Authorization 헤더를 사용하기 위해
 Fetch API 기반 스트림 연결 방식을 적용했으며,
@@ -556,8 +557,8 @@ flowchart LR
 `main`, `develop` 대상 PR 및 Push에서
 GitHub Actions를 통해 코드 품질을 검증합니다.
 
-Vercel Preview 환경을 활용하여 변경사항과
-백엔드 연동을 확인한 뒤 릴리즈 작업을 진행합니다.
+Vercel Preview 환경을 활용하여 변경사항을 확인하고 `main`에서 Production을 배포합니다.
+백엔드 개발 환경 자동 배포는 현재 중단되어 있으며 운영 API와 구분합니다.
 
 ### Git 및 커밋 컨벤션
 
@@ -644,7 +645,8 @@ cp .env.example .env.local
 각 서비스에 등록된 Client ID와 Redirect URI를 설정해야 합니다.
 
 백엔드 API 및 SSE 요청은 Next.js Rewrites를 통해 전달되며,
-연결 대상은 `next.config.ts`에서 확인할 수 있습니다.
+연결 대상은 `next.config.ts`에서 확인할 수 있습니다. `.env.example`의
+`NEXT_PUBLIC_API_URL`은 현재 코드에서 사용하지 않습니다.
 
 `NEXT_PUBLIC_` 환경변수는 브라우저에 노출될 수 있으므로
 서버 비밀키 및 민감한 인증 정보를 포함하지 않습니다.
