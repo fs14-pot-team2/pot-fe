@@ -47,6 +47,7 @@ POT(Plant On Trust)는 반려식물 돌봄이 필요한 팟오너와
 ![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square&logo=reactquery&logoColor=white)
 ![Axios](https://img.shields.io/badge/Axios-5A29E4?style=flat-square&logo=axios&logoColor=white)
 ![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=flat-square&logo=reacthookform&logoColor=white)
+![React DayPicker](https://img.shields.io/badge/React_DayPicker-4A90E2?style=flat-square)
 ![CSS Modules](https://img.shields.io/badge/CSS_Modules-1572B6?style=flat-square)
 ![GSAP](https://img.shields.io/badge/GSAP-88CE02?style=flat-square&logo=greensock&logoColor=black)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
@@ -62,6 +63,7 @@ POT(Plant On Trust)는 반려식물 돌봄이 필요한 팟오너와
 | TanStack Query  | 5.105.0 | 서버 상태 관리, 캐싱 및 재조회       |
 | Axios           | 1.20.0  | 공통 API 클라이언트 및 인증 인터셉터 |
 | React Hook Form | 7.91.0  | 폼 상태 및 유효성 검사               |
+| React DayPicker | 10.0.2  | 돌봄 날짜 선택                       |
 | GSAP            | 3.15.1  | 랜딩 페이지 애니메이션               |
 | CSS Modules     | -       | 컴포넌트별 스타일 관리               |
 | Fetch API       | -       | 인증 헤더 기반 SSE 스트림 연결       |
